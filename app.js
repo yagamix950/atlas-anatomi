@@ -299,6 +299,7 @@ async function galeri(){
 
 /* ========== 3D ========== */
 let VW=null,PRE3D=null,PSEL=null,PCUT=null,PLM=null,IDX3=null,DESC3=null,Q3=null,LAT={},LATP=null,LMP=null;
+const Q3D=()=>{try{return localStorage.getItem('anat-q3')||'hd'}catch(e){return 'hd'}};
 const lm3=()=>LMP||(LMP=fetch('3d/lm.json').then(r=>r.json()).catch(()=>[]));
 const LX=n=>(window.LMX||{})[n];const lmN=n=>(LX(n)||[])[0]||n.replace(/^\((.*)\)$/,'$1');
 const lat3=()=>LATP||(LATP=fetch('3d/lat.json').then(r=>r.json()).then(j=>LAT=j).catch(()=>LAT));
@@ -316,7 +317,7 @@ const hit3=(x,v)=>x[0].toLowerCase().includes(v)||(LAT[base3(x[0])]||'').toLower
 const trG=g=>{let x=g;for(const[a,b]of TRW)x=x.replace(a,b);return x};
 async function model(){
  if(Q3)Q3.active=false;const pre=PRE3D||['skeletal'];PRE3D=null;const psel=PSEL;PSEL=null;const pcut=PCUT;PCUT=null;const plm=PLM;PLM=null;
- V.innerHTML=`<div class="m3h"><div><h1 style="margin:0">Anatomi 3D</h1><p class="mut sm" style="margin:2px 0 0">2.300+ struktur · 750+ penanda · Latin & Inggris</p></div><button class="btn" id="q3b">Uji 3D</button></div>
+ V.innerHTML=`<div class="m3h"><div><h1 style="margin:0">Anatomi 3D</h1><p class="mut sm" style="margin:2px 0 0">2.300+ struktur · 750+ penanda · <button class="qchip" id="qb3" title="Ganti kualitas model">${Q3D()==='hd'?'HD':'Ringan'}</button></p></div><button class="btn" id="q3b">Uji 3D</button></div>
  <div class="syschips" role="group" aria-label="Sistem tubuh">${SYSN.map(k=>`<button class="sc3" data-sy="${k}"><i style="background:${SYST[k][1]}"></i>${SYST[k][0]}</button>`).join('')}</div>
  <div class="sr3"><input class="srch" id="s3" type="search" placeholder="Cari: foramen ovale, N. vagus, valva…" aria-label="Cari struktur 3D" autocomplete="off"><div class="dd" id="dd3" hidden></div></div>
  <div class="v3w" id="v3"><div class="prog" id="pg">Memuat model 3D…</div>
@@ -333,7 +334,8 @@ async function model(){
  await lat3();if(!document.getElementById('v3'))return;
  let mod;try{mod=await import('./viewer3d.js')}catch(e){$('#pg').textContent='Gagal memuat mesin 3D. Periksa koneksi lalu muat ulang.';return}
  if(!document.getElementById('v3'))return;
- VW=mod.createViewer($('#v3'),{onSelect:sel3,label:i=>i.lm?lmN(i.name):nmL(i.name),onTag:()=>{const d=$('#ds3');if(d){d.hidden=false;$('#i3').classList.add('ex');const t=$('#dt3');t&&(t.textContent='Tutup deskripsi')}}});
+ VW=mod.createViewer($('#v3'),{quality:Q3D(),onFallback:()=>{toast('Model HD gagal dimuat, memakai mode Ringan');const b=$('#qb3');b&&(b.textContent='Ringan')},onSelect:sel3,label:i=>i.lm?lmN(i.name):nmL(i.name),onTag:()=>{const d=$('#ds3');if(d){d.hidden=false;$('#i3').classList.add('ex');const t=$('#dt3');t&&(t.textContent='Tutup deskripsi')}}});
+ $('#qb3').onclick=()=>{const n=Q3D()==='hd'?'std':'hd';try{localStorage.setItem('anat-q3',n)}catch(e){};toast(n==='hd'?'Mode HD: detail tinggi (±28 MB total)':'Mode Ringan: hemat kuota & memori');VW&&VW.dispose();VW=null;model()};
  cutUI();lm3().then(L=>VW&&VW.setLandmarks(L));
  $('#lm3b').onclick=e=>{VW.showLM(!VW.lmOn);e.target.classList.toggle('on',VW.lmOn);toast(VW.lmOn?'Penanda aktif: ketuk titik kuning':'Penanda disembunyikan')};
  const loadS=async k=>{const b=$(`[data-sy="${k}"]`);b.classList.add('on');$('#pg').style.display='grid';$('#pg').textContent='Memuat '+SYST[k][0]+'…';try{await VW.load(k,p=>{$('#pg')&&($('#pg').textContent='Memuat '+SYST[k][0]+' '+Math.round(p*100)+'%')})}catch(e){toast('Gagal memuat '+SYST[k][0]);b.classList.remove('on')}$('#pg')&&($('#pg').style.display='none');const c=VW&&VW.cut;c&&VW.setCut(c.axis,c.t,c.flip,false)};

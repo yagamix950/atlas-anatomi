@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 export const SYS = [
   { id: 'skeletal', t: 'Tulang', c: '#e8dcc0' }, { id: 'joints', t: 'Sendi & ligamen', c: '#d8d0a8' },
@@ -9,6 +10,8 @@ export const SYS = [
   { id: 'lymph', t: 'Limfoid', c: '#7fbf6a' }];
 const COL = { bone: 0xe8dcc0, cart: 0x9ec3e0, tooth: 0xfaf7ee, muscle: 0xb8443f, fascia: 0xd9cfc0, brain: 0xe9b7b0, nerve: 0xf2cf3a, eye: 0xe6e6e6, sense: 0xd9a0a0, csf: 0x5f9cff, mening: 0xc99a9a, artery: 0xd93a32, vein: 0x3a6ed8, heart: 0xb3373a, resp: 0xeea0ae, urin: 0xb8704f, genit: 0xe39ac0, endo: 0xd2a843, dig: 0xe39a8a, liver: 0x8f3c38, organ: 0xd98d8d, lig: 0xd6cc9e, lymph: 0x6fbf5f };
 export const KAT = { bone: 'Tulang', cart: 'Tulang rawan', tooth: 'Gigi', muscle: 'Otot', fascia: 'Fasia / tendon', brain: 'Otak & medula spinalis', nerve: 'Saraf', eye: 'Mata', sense: 'Organ indera', csf: 'Ruang cairan serebrospinal', mening: 'Meninges', artery: 'Arteri', vein: 'Vena', heart: 'Jantung', resp: 'Organ pernapasan', urin: 'Organ kemih', genit: 'Organ reproduksi', endo: 'Kelenjar endokrin', dig: 'Organ pencernaan', liver: 'Hati', organ: 'Organ', lig: 'Ligamen / sendi', lymph: 'Organ limfoid' };
+const HDU = { skeletal: '/_blob/3c7613575727a2be07bf247b4c182356', joints: '/_blob/fe256fca0908b872a3f2cd4431d1cb35', muscular: '/_blob/4c21850d4d0430bbed8e6a0f52f4b57c', nervous: '/_blob/2eab557b2397dbe035b177a7154d7fad', cardio: '/_blob/d3907d3649d07f3f2f9dab8dd2051946', visceral: '/_blob/d208ed8325152984de89b9610ce49f06', lymph: '/_blob/7b803795f0ae43ecff92f6735337b44b' };
+const ONCLAUDE = /claude/.test(location.hostname);
 const URLS = { skeletal: '/_blob/44eabaae4758c80002b3dc9ab6a0f6f3', joints: '/_blob/7a930466fd107aa19e2d4bece4663771', muscular: '/_blob/ddd969532b2b612f432d6d290c991a3b', nervous: '/_blob/94b5d451a089efe90ad161abeb4d54d9', cardio: '/_blob/afe2c23b08ef5a636893bc21efaee845', visceral: '/_blob/0b8a1bfb1182dd5b74007af857e429a7', lymph: '/_blob/f0bd66208f8d4f9b2de32b3230e5d44f' };
 const HIDE = /fascia|intermuscular septum|epicranial aponeurosis|^pleura$|greater omentum|lesser omentum|mesocolon|segment of liver|mucosa of nasal/i;
 
@@ -29,17 +32,22 @@ export function createViewer(el, opts = {}) {
   const mats = {}; const mat = c => mats[c] || (mats[c] = inner(new THREE.MeshStandardMaterial({ color: COL[c] ?? 0xcccccc, roughness: .62, metalness: 0 })));
   const groups = {}, meshes = [], byName = {};
   let sel = null, selMat = null, dirty = true, ghost = false;
-  const loader = new GLTFLoader();
+  const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+  let Q = opts.quality === 'std' ? 'std' : 'hd';
+  const urlOf = (id, q) => q === 'hd' ? (ONCLAUDE && HDU[id] || `3d/hd/${id}.glb`) : (ONCLAUDE && URLS[id] || `3d/${id}.glb`);
   const loading = {};
   function load(id, onprog) {
     BB = null;
     if (groups[id]) { groups[id].visible = true; dirty = true; lmSync(); return Promise.resolve(groups[id]) }
     if (loading[id]) return loading[id];
-    return loading[id] = new Promise((res, rej) => loader.load(`3d/${id}.glb`, g => {
+    const tryLoad = (q, res, rej) => loader.load(urlOf(id, q), g => done(g, res), e => onprog && e.total && onprog(e.loaded / e.total), err => {
+      if (q === 'hd') { console.error('HDFAIL', err && (err.stack || err.message || err)); Q = 'std'; opts.onFallback && opts.onFallback(err); tryLoad('std', res, rej) } else rej(err) });
+    const done = (g, res) => {
       const root = g.scene; root.userData.sys = id;
-      root.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere(); const c = o.userData.c || (o.parent && o.parent.userData.c); o.userData.c = c; o.userData.name = o.userData.n || (o.parent && o.parent.userData.n) || o.name; o.userData.sys = id; o.userData.g = o.userData.g || (o.parent && o.parent.userData.g) || []; o.material = mat(c); if (HIDE.test(o.userData.name.replace(/\.(l|r)$/, ''))) { o.visible = false; o.userData.def = 1 } meshes.push(o); (byName[o.userData.name] = byName[o.userData.name] || []).push(o) } });
+      root.traverse(o => { if (o.isMesh) { if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere(); const c = o.userData.c || (o.parent && o.parent.userData.c); o.userData.c = c; o.userData.name = o.userData.n || (o.parent && o.parent.userData.n) || o.name; o.userData.sys = id; o.userData.g = o.userData.g || (o.parent && o.parent.userData.g) || []; o.material = mat(c); if (HIDE.test(o.userData.name.replace(/\.(l|r)$/, ''))) { o.visible = false; o.userData.def = 1 } meshes.push(o); (byName[o.userData.name] = byName[o.userData.name] || []).push(o) } });
       scene.add(root); groups[id] = root; dirty = true; lmSync(); res(root);
-    }, e => onprog && e.total && onprog(e.loaded / e.total), rej));
+    };
+    return loading[id] = new Promise((res, rej) => tryLoad(Q, res, rej));
   }
   function hideSys(id) { BB = null; if (groups[id]) { groups[id].visible = false; dirty = true; lmSync() } }
   function shown(id) { return !!(groups[id] && groups[id].visible) }
@@ -176,5 +184,5 @@ export function createViewer(el, opts = {}) {
     if (dirty) { renderer.render(scene, cam); placeTag(); dirty = false }
   })(performance.now());
   function dispose() { alive = false; ro.disconnect(); ctl.dispose(); renderer.dispose(); renderer.domElement.remove(); tag.remove() }
-  return { load, hideSys, setShift, setCut, setLandmarks, showLM, lmByName, get lmOn() { return lmOn }, bounds, get cut() { return cut }, shown, select, focus, reset, hideSel, isolate, showAll, setGhost, byNameSel, visibleNames, highlight, view, dispose, get ghost() { return ghost }, get sel() { return sel && info(sel) }, meshes };
+  return { get quality() { return Q }, load, hideSys, setShift, setCut, setLandmarks, showLM, lmByName, get lmOn() { return lmOn }, bounds, get cut() { return cut }, shown, select, focus, reset, hideSel, isolate, showAll, setGhost, byNameSel, visibleNames, highlight, view, dispose, get ghost() { return ghost }, get sel() { return sel && info(sel) }, meshes };
 }
