@@ -217,9 +217,10 @@ async function mountOrg(id){
   let mod;try{mod=await import('./viewer3d.js')}catch(e){pg.textContent='3D tidak dapat dimuat di perangkat ini.';return}
   if(!$('#o3v'))return;
   OV=mod.createViewer($('#o3v'),{quality:Q3D(),label:i=>i.lm?lmN(i.name):nmL(i.name),
-   onSelect:inf=>{const s=$('#o3s');if(!s)return;if(!inf){s.innerHTML='';return}
+   onSelect:inf=>window._o3Sel(inf)});
+  window._o3Sel=async inf=>{const s=$('#o3s');if(!s)return;if(!inf){s.innerHTML='';return}const T=inf.lm?null:await tree3();const b=base3(inf.name);
     const L=inf.lm?lmN(inf.name):nmL(inf.name),E=inf.lm?inf.name:nm3(inf.name),X=inf.lm&&LX(inf.name);
-    s.innerHTML=`<div class="o3p"><span class="chip" style="${inf.lm?'background:#ffd23a;color:#111':''}">${inf.lm?'● Penanda':(KAT3[inf.c]||'Struktur')}</span><b>${escA(L)}</b>${L!==E?`<span class="mut sm">${escA(E)}</span>`:''}${X?`<span class="sm"><b>Dilalui/isi:</b> ${escA(X[1])}</span>`:''}</div>`}});
+    s.innerHTML=`<div class="o3p"><span class="chip" style="${inf.lm?'background:#ffd23a;color:#111':''}">${inf.lm?'● Penanda':(KAT3[inf.c]||'Struktur')}</span><b>${escA(L)}</b>${L!==E?`<span class="mut sm">${escA(E)}</span>`:''}${X?`<span class="sm"><b>Dilalui/isi:</b> ${escA(X[1])}</span>`:''}${inf.lm?'':deskHTML(b,inf.g)+treeHTML(b,T)}</div>`};
   lm3().then(L=>OV&&OV.setLandmarks(L));
   $('#o3r').onclick=()=>OV.reframe();
   $$('#o3v [data-ov]').forEach(b=>b.onclick=()=>OV.reframe(b.dataset.ov.split(',').map(Number)));
@@ -236,6 +237,26 @@ async function mountOrg(id){
  const n=OV.organ(orgFn(o),$('#o3c').classList.contains('on'),(window.ORG3D_ONE||[]).includes(id),(window.ORG3D_NODEF||[]).includes(id));
  if(!n)$('#o3s').innerHTML='<p class="mut sm">Struktur ini tidak tersedia di model 3D.</p>';
 }
+let TREEP=null;
+const tree3=()=>TREEP||(TREEP=fetch('3d/tree.json').then(r=>r.json()).then(T=>{const C={};for(const[c,p] of Object.entries(T))(C[p]=C[p]||[]).push(c);for(const k in C)C[k].sort();return {P:T,C}}).catch(()=>({P:{},C:{}})));
+const DK=(b,g)=>{const D=window.DESKID||{};const up=t=>t.charAt(0).toUpperCase()+t.slice(1);
+ return D[b]||D[up(b.replace(/^(Left|Right) /,''))]||(/left atrioventricular valve/i.test(b)&&D['Left atrioventricular valve'])||(/leaflet of pulmonary valve/i.test(b)&&D['Pulmonary valve'])||(g&&g[0]&&D[g[0]])||(/pulmonary vein/i.test(b)&&D['pulmonary vein'])||(/papillary/i.test(b)&&D['papillary'])||null};
+function deskHTML(b,g){const d=DK(b,g);if(!d)return '';const row=(t,v)=>v&&v!=='—'?`<div><b>${t}</b>${escA(v)}</div>`:'';
+ return `<p class="dk0">${escA(d[0])}</p><div class="lmx">${row(/^V\.|^Vv\.|vena|anak sungai/i.test(d[0]+d[1])&&/Anak sungai/.test(d[1])?'Anak sungai / muara':'Percabangan / isi',d[1])}${row('Memperdarahi / fungsi',d[2])}${row('Klinis',d[3])}</div>`}
+function treeHTML(b,T){if(!T)return '';const p=T.P[b],ch=[...new Set(T.C[b]||[])];if(!p&&!ch.length)return '';
+ return `<div class="tr3">${p?`<div class="trp"><span>Cabang dari</span><button class="nv up" data-nav="${escA(p)}">↑ ${escA(nmL(p))}</button></div>`:''}${ch.length?`<div class="trp"><span>Percabangan (${ch.length})</span></div><div class="nvw">${ch.map(c=>`<button class="nv" data-nav="${escA(c)}">${escA(nmL(c))}</button>`).join('')}</div><button class="nv all" data-sub="${escA(b)}">✦ Sorot seluruh percabangan</button>`:''}</div>`}
+document.addEventListener('click',async e=>{const n=e.target.closest&&e.target.closest('[data-nav],[data-sub]');if(!n)return;
+ const V=(n.closest('#i3')&&VW)||(n.closest('#o3i')&&OV);if(!V)return;e.preventDefault();
+ const [I,T]=await Promise.all([idx3(),tree3()]);
+ if(n.dataset.nav){const b=n.dataset.nav;const r=I.find(x=>base3(x[0])===b);
+  if(r){const sy=SYSN[r[1]];if(!V.shown(sy)){if(V===VW&&window._loadS)await window._loadS(sy);else{toast('Memuat '+SYST[sy][0]+'…');await V.load(sy)}}}
+  V.pickSet(nm=>base3(nm)===b,nmL(b));
+  const inf={name:r?r[0]:b,c:r?r[2]:'',g:r?(r[3]||'').split('/'):[]};
+  if(V===VW)sel3(inf,true,true);else window._o3Sel&&window._o3Sel(inf)}
+ else{const b=n.dataset.sub;const set=new Set([b]),st=[b];while(st.length){const x=st.pop();(T.C[x]||[]).forEach(c=>{if(!set.has(c)){set.add(c);st.push(c)}})}
+  const need=new Set(I.filter(x=>set.has(base3(x[0]))).map(x=>SYSN[x[1]]));for(const sy of need)if(!V.shown(sy)){if(V===VW&&window._loadS)await window._loadS(sy);else await V.load(sy)}
+  V.pickSet(nm=>set.has(base3(nm)),nmL(b)+' + '+(set.size-1)+' cabang');toast((set.size-1)+' cabang disorot')}
+});
 let PINR=null;
 async function pinRe(lat){
  if(!PINR){const [I,L]=await Promise.all([idx3(),lm3(),lat3()]);const nz=t=>t.toLowerCase().replace(/\([^)]*\)/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
@@ -416,7 +437,7 @@ async function model(){
  $('#qb3').onclick=()=>{const n=Q3D()==='hd'?'std':'hd';try{localStorage.setItem('anat-q3',n)}catch(e){};toast(n==='hd'?'Mode HD: detail tinggi (±28 MB total)':'Mode Ringan: hemat kuota & memori');VW&&VW.dispose();VW=null;model()};
  cutUI();lm3().then(L=>VW&&VW.setLandmarks(L));
  $('#lm3b').onclick=e=>{VW.showLM(!VW.lmOn);e.target.classList.toggle('on',VW.lmOn);toast(VW.lmOn?'Penanda aktif: ketuk titik kuning':'Penanda disembunyikan')};
- const loadS=async k=>{const b=$(`[data-sy="${k}"]`);b.classList.add('on');$('#pg').style.display='grid';$('#pg').textContent='Memuat '+SYST[k][0]+'…';try{await VW.load(k,p=>{$('#pg')&&($('#pg').textContent='Memuat '+SYST[k][0]+' '+Math.round(p*100)+'%')})}catch(e){toast('Gagal memuat '+SYST[k][0]);b.classList.remove('on')}$('#pg')&&($('#pg').style.display='none');const c=VW&&VW.cut;c&&VW.setCut(c.axis,c.t,c.flip,false)};
+ const loadS=window._loadS=async k=>{const b=$(`[data-sy="${k}"]`);b.classList.add('on');$('#pg').style.display='grid';$('#pg').textContent='Memuat '+SYST[k][0]+'…';try{await VW.load(k,p=>{$('#pg')&&($('#pg').textContent='Memuat '+SYST[k][0]+' '+Math.round(p*100)+'%')})}catch(e){toast('Gagal memuat '+SYST[k][0]);b.classList.remove('on')}$('#pg')&&($('#pg').style.display='none');const c=VW&&VW.cut;c&&VW.setCut(c.axis,c.t,c.flip,false)};
  $$('[data-sy]').forEach(b=>b.onclick=()=>{if(!VW)return;const k=b.dataset.sy;if(VW.shown(k)){VW.hideSys(k);b.classList.remove('on')}else loadS(k)});
  $$('[data-vw]').forEach(b=>b.onclick=()=>VW.view(b.dataset.vw));
  $('#rs3').onclick=()=>VW.reset();$('#sa3').onclick=()=>{VW.showAll();$('#gh3').classList.remove('on')};
@@ -435,7 +456,7 @@ async function model(){
  if(pcut&&window._cutSet)window._cutSet(pcut[0],pcut[1]);
  if(psel){const x=I.find(r=>r[0]===psel);if(x){const k=SYSN[x[1]];if(!VW.shown(k))await loadS(k);VW.byNameSel(psel)}}
 }
-async function sel3(inf,user){
+async function sel3(inf,user,nav){
  const box=$('#i3');if(!box)return;
  if(Q3&&Q3.active)return;
  const ht=$('#h3t');ht&&(ht.hidden=!!inf);
@@ -452,16 +473,17 @@ async function sel3(inf,user){
   if(d)d=d.replace(/\s*See:[\s\S]*$/,'').replace(/https?:\/\/\S+/g,'').trim();
   el.outerHTML=d?`<p style="margin:.4em 0" lang="en">${escA(d)}</p><p class="credit" style="margin:0">Deskripsi: Wikipedia (CC BY-SA), bahasa Inggris.</p>`:'<p class="mut sm">Belum ada deskripsi untuk penanda ini.</p>';return}
  S.s3=S.s3||[];const base=base3(inf.name);if(!S.s3.includes(base)){S.s3.push(base);addXp(1)}
- const L=LAT[base];
- box.hidden=false;box.classList.remove('ex');
+ const L=LAT[base];const TT=await tree3();if(!$('#i3'))return;
+ box.hidden=false;box.classList.toggle('ex',!!(DK(base,inf.g)||(TT.C[base]||[]).length));
  box.innerHTML=`<div class="shh"><span class="chip">${KAT3[inf.c]||'Struktur'}</span><button class="x3" id="x3" aria-label="Tutup">✕</button></div>
  <p class="lat">${escA(nmL(inf.name))}</p>${L?`<p class="en3"><span>Inggris</span> ${escA(nm3(inf.name))}</p>`:''}
- <div class="acts"><button id="f3">Fokus</button><button id="h3">Sembunyikan</button><button id="o3">Isolasi</button><button id="dt3">Deskripsi</button></div>
+ ${deskHTML(base,inf.g)}${treeHTML(base,TT)}
+ <div class="acts"><button id="f3">Fokus</button><button id="h3">Sembunyikan</button><button id="o3">Isolasi</button><button id="dt3">Wikipedia (EN)</button></div>
  <div id="ds3" hidden><div class="crumb">${[...new Set(inf.g.slice().reverse().map(trG))].map(x=>`<span>${escA(x)}</span>`).join('')}</div><div id="dx3" class="mut sm">Memuat…</div></div>`;
  $('#x3').onclick=()=>VW.select(null);
  $('#f3').onclick=()=>{const m=VW.meshes.find(m=>m.userData.name===inf.name);m&&VW.focus(m)};
  $('#h3').onclick=()=>VW.hideSel();$('#o3').onclick=()=>VW.isolate();
- $('#dt3').onclick=()=>{const d=$('#ds3');d.hidden=!d.hidden;box.classList.toggle('ex',!d.hidden);$('#dt3').textContent=d.hidden?'Deskripsi':'Tutup deskripsi'};
+ $('#dt3').onclick=()=>{const d=$('#ds3');d.hidden=!d.hidden;box.classList.add('ex');$('#dt3').textContent=d.hidden?'Wikipedia (EN)':'Tutup Wikipedia'};
  const D=await desc3();let d=D[base.toLowerCase()];const el=$('#dx3');if(!el)return;
  if(d){d=d.replace(/\s*See:[\s\S]*$/,'').replace(/https?:\/\/\S+/g,'').trim()}
  el.outerHTML=d?`<p style="margin:.4em 0" lang="en">${escA(d)}</p><p class="credit" style="margin:0">Deskripsi: Wikipedia (CC BY-SA), bahasa Inggris.</p>`:'<p class="mut sm">Belum ada deskripsi untuk struktur ini.</p>';

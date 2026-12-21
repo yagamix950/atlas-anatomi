@@ -414,3 +414,78 @@ const KX=[
 ['d-paru','Struktur paling superior pada hilum paru kanan adalah…',['Bronkus lobus superior (eparterial)','A. pulmonalis','V. pulmonalis superior','Bronkus utama kiri'],'Pada hilum kiri, a. pulmonalis paling atas.']];
 KX.forEach(q=>KUIS.push(q));
 })();
+(function(){
+MATERI.push({id:'d-pembuluh',g:'Anatomi Detail',gal:'vaskular',fig:['jantung-koroner'],t:'Percabangan Aorta, Vena Kava & Arteri Koroner',
+s:'Aorta per segmen dan setiap cabangnya, vena kava superior & inferior beserta anak sungainya, arteri & vena koroner, sistem porta',
+intro:'Bab ini memetakan pohon pembuluh besar dari pangkalnya: aorta (ascendens → arcus → thoracica → abdominalis → iliaca), vena kava superior dan inferior beserta setiap muaranya, serta arteri koroner. Di model 3D setiap pembuluh bisa diketuk lalu ditelusuri lewat tombol "Cabang dari" dan "Percabangan".',
+mm:['Pembuluh besar',[['Aorta ascendens',['RCA','LCA → LAD, LCx']],['Arcus aortae',['Truncus brachiocephalicus','A. carotis communis sinistra','A. subclavia sinistra']],['Aorta thoracica',['Aa. intercostales posteriores','Rr. bronchiales, oesophageales','Aa. phrenicae superiores']],['Aorta abdominalis',['Truncus coeliacus (T12)','AMS (L1)','Aa. renales (L1–L2)','Aa. gonadales (L2)','AMI (L3)','Bifurkasio L4']],['V. cava superior',['V. brachiocephalica ka & ki','V. azygos']],['V. cava inferior',['Vv. iliacae communes','Vv. lumbales','V. gonadalis kanan','Vv. renales','V. suprarenalis kanan','Vv. hepaticae']]]],
+sec:[
+['Aorta per segmen',[
+{t:[['Segmen','Batas & letak','Cabang'],[
+['Aorta ascendens','Ostium aortae (ventrikel kiri) → angulus sterni; di dalam perikardium','A. coronaria dextra, a. coronaria sinistra'],
+['Arcus aortae','Setinggi T4, melengkung ke kiri-belakang di mediastinum superior','Truncus brachiocephalicus, a. carotis communis sinistra, a. subclavia sinistra'],
+['Aorta thoracica (descendens)','T4 → hiatus aorticus diafragma (T12), mediastinum posterior','Aa. intercostales posteriores III–XI, a. subcostalis, aa. phrenicae superiores, rr. bronchiales, oesophageales, pericardiaci, mediastinales'],
+['Aorta abdominalis','T12 → bifurkasio L4, retroperitoneal kiri garis tengah','Lihat tabel cabang aorta abdominalis'],
+['Bifurkasio aortae','Setinggi L4 (setinggi umbilikus & krista iliaka)','A. iliaca communis dextra & sinistra, a. sacralis mediana']]]},
+{k:'Patokan permukaan: bifurkasio aorta setinggi umbilikus atau garis antar puncak krista iliaka (L4). Pada orang kurus, pulsasi aorta abdominalis teraba di epigastrium.'}]],
+['Cabang arcus aortae',[
+{t:[['Arteri','Cabang','Wilayah'],[
+['Truncus brachiocephalicus','A. subclavia dextra, a. carotis communis dextra','Kepala-leher & lengan kanan'],
+['A. carotis communis','A. carotis interna & externa (bifurkasio setinggi C4; sinus & glomus caroticum)','Kepala & leher'],
+['A. carotis interna','A. ophthalmica, a. communicans posterior, a. choroidea anterior, a. cerebri anterior & media','Otak 2/3 anterior, mata'],
+['A. carotis externa','A. thyroidea superior, a. pharyngea ascendens, a. lingualis, a. facialis, a. occipitalis, a. auricularis posterior, a. maxillaris, a. temporalis superficialis','Tiroid, wajah, lidah, kulit kepala, meningen, gigi, hidung'],
+['A. subclavia','Bagian 1: a. vertebralis, a. thoracica interna, truncus thyrocervicalis · Bagian 2: truncus costocervicalis · Bagian 3: a. dorsalis scapulae','Otak posterior, leher, dinding dada, bahu, lengan'],
+['A. axillaris → a. brachialis','A. thoracoacromialis, thoracica lateralis, subscapularis, circumflexa humeri · a. profunda brachii · terminal a. radialis & ulnaris','Bahu, lengan, lengan bawah, tangan (arcus palmaris)']]]}]],
+['Cabang aorta abdominalis',[
+{t:[['Setinggi','Cabang','Jenis','Wilayah'],[
+['T12','A. phrenica inferior (→ a. suprarenalis superior)','Parietal, berpasangan','Diafragma bawah, adrenal'],
+['T12','Truncus coeliacus → a. gastrica sinistra, a. splenica, a. hepatica communis','Viseral tunggal (foregut)','Esofagus abdominal, lambung, duodenum proksimal, hati, empedu, pankreas, limpa'],
+['L1','A. mesenterica superior → a. pancreaticoduodenalis inferior, aa. jejunales & ileales, a. ileocolica, a. colica dextra & media','Viseral tunggal (midgut)','Duodenum distal s.d. 2/3 kolon transversum'],
+['L1','A. suprarenalis media','Viseral berpasangan','Adrenal'],
+['L1–L2','A. renalis (→ a. suprarenalis inferior, 5 a. segmentalis)','Viseral berpasangan','Ginjal'],
+['L2','A. testicularis / ovarica','Viseral berpasangan','Gonad'],
+['L3','A. mesenterica inferior → a. colica sinistra, aa. sigmoideae, a. rectalis superior','Viseral tunggal (hindgut)','1/3 distal kolon transversum s.d. rektum atas'],
+['L1–L4','Aa. lumbales (4 pasang)','Parietal','Dinding perut posterior, medula spinalis'],
+['L4','Aa. iliacae communes + a. sacralis mediana','Terminal','Panggul & tungkai']]]},
+{t:[['Truncus coeliacus','Cabang lanjutan'],[
+['A. gastrica sinistra','Rr. oesophageales; anastomosis dengan a. gastrica dextra di curvatura minor'],
+['A. splenica','Rr. pancreatici, aa. gastricae breves, a. gastro-omentalis sinistra, rr. splenici'],
+['A. hepatica communis','A. gastroduodenalis (→ a. pancreaticoduodenalis superior, a. gastro-omentalis dextra) dan a. hepatica propria (→ a. gastrica dextra, a. hepatica dextra [→ a. cystica] & sinistra)']]]}]],
+['Vena kava superior & inferior',[
+{t:[['Vena','Dibentuk oleh / letak','Anak sungai (muara)'],[
+['V. cava superior','V. brachiocephalica dextra + sinistra di belakang kartilago kosta I kanan; masuk atrium kanan setinggi kartilago kosta III','V. brachiocephalica dextra & sinistra, v. azygos'],
+['V. brachiocephalica','V. jugularis interna + v. subclavia di belakang sendi sternoklavikular (angulus venosus)','V. vertebralis, v. thoracica interna, v. thyroidea inferior; ductus thoracicus (kiri) & ductus lymphaticus dexter (kanan)'],
+['V. azygos','Naik di kanan vertebra torakal, melengkung di atas hilum paru kanan (T4)','Vv. intercostales posteriores kanan, v. hemiazygos & hemiazygos accessoria, vv. oesophageales & bronchiales'],
+['V. cava inferior','V. iliaca communis dextra + sinistra setinggi L5; naik di kanan aorta; menembus diafragma setinggi T8','Vv. iliacae communes, vv. lumbales, v. testicularis/ovarica dextra, vv. renales, v. suprarenalis dextra, vv. phrenicae inferiores, vv. hepaticae'],
+['V. renalis sinistra','Panjang, menyilang di depan aorta di bawah AMS','V. testicularis/ovarica sinistra, v. suprarenalis sinistra, v. phrenica inferior sinistra']]]},
+{k:'Mnemonik anak sungai VCI dari bawah ke atas: "I Like To Rise So High" = Iliaca communis, Lumbal, Testicularis kanan, Renal, Suprarenal kanan, Hepatik. Gonad dan adrenal kiri tidak langsung ke VCI, melainkan ke v. renalis kiri.'}]],
+['Sistem porta hepatis',[
+{t:[['Vena','Dibentuk / anak sungai','Anastomosis portosistemik (klinis)'],[
+['V. portae hepatis','V. mesenterica superior + v. splenica di belakang leher pankreas; menerima v. gastrica sinistra & dextra, v. cystica, vv. paraumbilicales','—'],
+['V. gastrica sinistra','Curvatura minor → v. porta','Dengan vv. oesophageales (→ azygos): varises esofagus'],
+['Vv. paraumbilicales','Lig. teres hepatis → v. porta','Dengan vv. epigastricae: caput medusae'],
+['V. rectalis superior (via v. mesenterica inferior)','Rektum atas → v. splenica','Dengan v. rectalis media & inferior (→ v. iliaca interna): hemoroid interna'],
+['Vena retroperitoneal kolon','Kolon asendens/desendens','Dengan vv. lumbales & renales (vena Retzius)']]]}]],
+['Arteri & vena koroner',[
+{t:[['Arteri','Cabang','Wilayah'],[
+['A. coronaria dextra (RCA)','A. nodi SA (±60%), r. coni, r. marginalis dexter, a. nodi AV, PDA (dominansi kanan ±70%), r. posterolateralis','Atrium & ventrikel kanan, nodus SA & AV, septum posterior, dinding inferior VK'],
+['A. coronaria sinistra (left main)','LAD dan LCx (kadang r. intermedius)','Sebagian besar ventrikel kiri'],
+['LAD (r. interventricularis anterior)','Rr. diagonales, rr. septales','Dinding anterior VK, apeks, 2/3 anterior septum'],
+['LCx (r. circumflexus)','Rr. marginales sinistri (OM), a. nodi SA (±40%), PDA (dominansi kiri)','Dinding lateral & posterior VK, atrium kiri']]]},
+{t:[['Vena','Berjalan bersama','Muara'],[
+['V. cardiaca magna','LAD → LCx','Sinus coronarius'],['V. cardiaca media','PDA','Sinus coronarius'],['V. cardiaca parva','R. marginalis dexter','Sinus coronarius'],['Vv. cardiacae anteriores','Dinding anterior VK kanan','Atrium kanan langsung'],['Sinus coronarius','Sulcus coronarius posterior','Atrium kanan']]]}]],
+['Lihat di model 3D',[
+{l:['<b>Lihat di 3D</b> membuka sistem jantung & pembuluh. Ketuk aorta, lalu gunakan tombol <b>Percabangan</b> untuk turun ke setiap cabang dan <b>Cabang dari</b> untuk naik kembali.','Tombol <b>Sorot seluruh percabangan</b> menyalakan seluruh pohon cabang sekaligus, misalnya seluruh cabang truncus coeliacus.','Di bagian <b>Model 3D organ</b> di atas tersedia: Seluruh arteri, Seluruh vena, Vena kava, Aorta & cabang besar, Arteri koroner.']}]]],
+kl:[['Kedokteran','Lokasi diseksi aorta (Stanford A: aorta ascendens → bedah darurat; B: distal a. subclavia kiri). AAA infrarenal; iskemia mesenterika; sindrom nutcracker & May–Thurner.'],['Keperawatan','Titik nadi perifer (karotis, brakialis, radialis, femoral, poplitea, tibialis posterior, dorsalis pedis) mengikuti jalur arteri ini. Ujung kateter vena sentral di VCS bawah.'],['Kebidanan','Uterus hamil menekan VCI dan aorta saat telentang → hipotensi; posisikan miring kiri. A. uterina (cabang a. iliaca interna) menjadi target ligasi/embolisasi pada perdarahan postpartum.']],
+poin:['Arcus aortae: truncus brachiocephalicus, a. carotis communis kiri, a. subclavia kiri.','Aorta abdominalis: truncus coeliacus T12, AMS L1, renal L1–L2, gonad L2, AMI L3, bifurkasio L4.','Truncus coeliacus: gastrica sinistra, splenica, hepatica communis.','VCI: iliaka, lumbal, gonad kanan, renal, adrenal kanan, hepatik; gonad & adrenal kiri ke v. renalis kiri.','VCS: v. brachiocephalica kanan + kiri, v. azygos.','RCA → SA (60%), AV, PDA (70%); LCA → LAD + LCx.'],
+d3:['cardio'],s3:'Aortic arch'});
+KUIS.push(
+['d-pembuluh','Cabang ketiga (paling kiri) arcus aortae adalah…',['A. subclavia sinistra','A. carotis communis sinistra','Truncus brachiocephalicus','A. vertebralis sinistra'],'Urutan kanan ke kiri: truncus brachiocephalicus, carotis communis kiri, subclavia kiri.'],
+['d-pembuluh','Truncus coeliacus bercabang menjadi…',['A. gastrica sinistra, a. splenica, a. hepatica communis','AMS, AMI, a. renalis','A. gastroduodenalis, a. cystica, a. gastrica dextra','A. hepatica propria, a. colica media, a. splenica'],'Disebut tripus Halleri.'],
+['d-pembuluh','A. mesenterica superior keluar dari aorta setinggi…',['L1','T12','L3','L4'],'Truncus coeliacus T12, AMI L3.'],
+['d-pembuluh','V. testicularis sinistra bermuara ke…',['V. renalis sinistra','V. cava inferior langsung','V. iliaca communis sinistra','V. lumbalis'],'Karena itu varikokel lebih sering di kiri.'],
+['d-pembuluh','V. cava superior dibentuk oleh…',['V. brachiocephalica dextra & sinistra','V. jugularis interna & v. subclavia','V. azygos & hemiazygos','V. subclavia kiri & kanan'],'V. azygos bermuara ke VCS, bukan pembentuknya.'],
+['d-pembuluh','Arteri yang biasanya memberi a. nodi AV adalah…',['A. coronaria dextra','LAD','LCx','Left main'],'±80–90% dari RCA (dominansi kanan).'],
+['d-pembuluh','Bifurkasio aorta abdominalis setinggi…',['L4','L1','T12','S1'],'Patokan: umbilikus / garis krista iliaka.'],
+['d-pembuluh','Varises esofagus pada hipertensi portal terjadi karena anastomosis antara…',['V. gastrica sinistra dan vv. oesophageales','V. rectalis superior dan inferior','Vv. paraumbilicales dan vv. epigastricae','V. splenica dan v. renalis'],'Vv. oesophageales mengalir ke v. azygos (sistemik).']);
+})();
