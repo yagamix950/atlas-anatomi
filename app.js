@@ -91,7 +91,8 @@ function plate(id){
  V.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:6px"><button class="btn g" data-go="atlas">← Atlas</button><div class="row">${k>0?`<button class="ib" data-go="atlas-${ps[k-1].id}" aria-label="Plate sebelumnya">‹</button>`:''}${k<ps.length-1?`<button class="ib" data-go="atlas-${ps[k+1].id}" aria-label="Plate berikutnya">›</button>`:''}</div></div>
  <h1 style="margin:10px 0 2px">${p.t}</h1><p class="mut" style="margin:0">${p.g} · ${p.v} · ${p.pins.length} struktur</p>
  <div class="tools"><button class="tg" id="tLab">Tampilkan nama</button><button class="tg" id="tHide">Sembunyikan pin</button><button class="tg" id="tQuiz">Uji gambar</button>${bi>=0?`<button class="tg" data-go="bab-${bi+1}">Materi bab ${bi+1}</button>`:''}</div>
- <div class="viewer"><div><div class="stage"><div class="zbar"><button id="zi" aria-label="Perbesar">+</button><button id="zo" aria-label="Perkecil">−</button><button id="zr" aria-label="Ukuran awal" style="font-size:13px">1×</button></div>
+ <div class="seg pm3" role="tablist" aria-label="Mode tampilan"><button data-pm="2d" class="on">Gambar 2D</button><button data-pm="3d">Model 3D</button></div>
+ <div class="viewer"><div><div id="p3" hidden><div id="p3n"></div>${orgViewerHTML()}</div><div class="stage"><div class="zbar"><button id="zi" aria-label="Perbesar">+</button><button id="zo" aria-label="Perkecil">−</button><button id="zr" aria-label="Ukuran awal" style="font-size:13px">1×</button></div>
  <div class="sc" id="sc"><div class="wrap hidelab" id="wrap"><img src="${img(id)}" alt="${p.t}, ${p.v}" draggable="false">${p.pins.map((q,i)=>`<button class="pin ${(S.seen[id]||[]).includes(i)?'seen':''}" data-pi="${i}" style="left:${q[0]}%;top:${q[1]}%" aria-label="Struktur ${i+1}">${i+1}<span class="lb">${q[2]}</span></button>`).join('')}</div></div></div>
  <p class="credit">Ilustrasi: ${SRC[p.src]}. Cubit dua jari atau tombol + untuk memperbesar.</p></div>
  <div class="info"><div class="card" id="inf"></div><div class="card" style="margin-top:12px;padding:8px"><div class="slist" id="sl">${p.pins.map((q,i)=>`<button data-si="${i}"><span class="n ${(S.seen[id]||[]).includes(i)?'seen':''}">${i+1}</span><span><b>${q[2]}</b><br><span class="mut sm">${q[3]}</span></span></button>`).join('')}</div></div></div></div>`;
@@ -108,6 +109,14 @@ function plate(id){
  $('#tLab').onclick=e=>{AV.lab=!AV.lab;e.target.classList.toggle('on',AV.lab);wrap.classList.toggle('hidelab',!AV.lab)};
  $('#tHide').onclick=e=>{AV.hide=!AV.hide;e.target.classList.toggle('on',AV.hide);wrap.classList.toggle('hidepins',AV.hide)};
  $('#tQuiz').onclick=e=>{AV.quiz=!AV.quiz;e.target.classList.toggle('on',AV.quiz);wrap.classList.toggle('quizm',AV.quiz);$('#sl').parentElement.style.display=AV.quiz?'none':'';if(AV.quiz){AV.lab=false;$('#tLab').classList.remove('on');wrap.classList.add('hidelab');AV.qok=0;AV.qn=0;pquiz()}else{$$('.pin').forEach(b=>b.classList.remove('on'));info(-1)}};
+ $$('.pm3 [data-pm]').forEach(b=>b.onclick=async()=>{const m3=b.dataset.pm==='3d';if(!!AV.m3===m3)return;AV.m3=m3;
+  $$('.pm3 button').forEach(x=>x.classList.toggle('on',x===b));
+  $('.stage').hidden=m3;$('.stage').nextElementSibling.hidden=m3;$('#p3').hidden=!m3;$('#sl').classList.toggle('m3on',m3);
+  if(AV.quiz)$('#tQuiz').click();$('#tLab').hidden=m3;$('#tHide').hidden=m3;$('#tQuiz').hidden=m3;
+  if(m3){const cf=(window.PLATE3D||{})[id]||['p-rangka'];$('#p3n').innerHTML=cf[1]?`<div class="note3">${cf[1]}</div>`:'';
+   const fns=await Promise.all(p.pins.map(q=>pinRe(q[2])));$$('#sl [data-si]').forEach(x=>x.classList.toggle('no3',!fns[+x.dataset.si]));
+   await mountOrg(cf[0]);if(AV&&AV.m3&&AV.i>=0)pin3d(AV.i)}
+  else{if(OV){OV.dispose();OV=null}}});
  if(PEND!=null){const i=PEND;PEND=null;setTimeout(()=>sel(i,true),60)}else info(-1);
 }
 function info(i){
@@ -115,15 +124,15 @@ function info(i){
  if(i<0){$('#inf').innerHTML=`<span class="mut sm">${p.v}</span><h3 style="margin:6px 0">Ketuk nomor pada gambar</h3><p class="mut sm" style="margin:0">${(S.seen[AV.id]||[]).length} dari ${p.pins.length} struktur sudah kamu buka. Setiap struktur baru +2 XP.</p><div class="bar" style="margin-top:10px"><i style="width:${(S.seen[AV.id]||[]).length/p.pins.length*100}%;background:var(--ok)"></i></div>`;return}
  const q=p.pins[i];
  $('#inf').innerHTML=`<div class="row" style="justify-content:space-between"><span class="chip">No. ${i+1} / ${p.pins.length}</span><div class="row"><button class="ib" id="pv" aria-label="Sebelumnya">‹</button><button class="ib" id="nx" aria-label="Berikutnya">›</button></div></div>
- <p class="lat">${q[2]}</p><b>${q[3]}</b><p style="margin:.6em 0 0">${q[4]==='—'?'<span class="mut">Lihat struktur di sekitarnya.</span>':q[4]}</p>`;
+ <p class="lat">${q[2]}</p><b>${q[3]}</b>${AV.m3?'<div id="p3x" style="margin-top:6px"></div>':''}<p style="margin:.6em 0 0">${q[4]==='—'?'<span class="mut">Lihat struktur di sekitarnya.</span>':q[4]}</p>`;
  $('#pv').onclick=()=>sel((i-1+p.pins.length)%p.pins.length,true);$('#nx').onclick=()=>sel((i+1)%p.pins.length,true);
 }
 function sel(i,scroll){
  if(!AV)return;if(AV.quiz)return;
  AV.i=i;$$('.pin').forEach(b=>b.classList.toggle('on',+b.dataset.pi===i));$$('#sl button').forEach(b=>b.classList.toggle('on',+b.dataset.si===i));
  if(markSeen(AV.id,i)){const b=$(`.pin[data-pi="${i}"]`);b&&b.classList.add('seen');const n=$(`#sl [data-si="${i}"] .n`);n&&n.classList.add('seen')}
- info(i);
- if(scroll){const b=$(`.pin[data-pi="${i}"]`),sc=$('#sc');if(b&&sc){const r=sc.getBoundingClientRect(),br=b.getBoundingClientRect();if(br.left<r.left||br.right>r.right||br.top<r.top||br.bottom>r.bottom){sc.scrollLeft+=br.left-r.left-r.width/2;sc.scrollTop+=br.top-r.top-r.height/2}}const s=$(`#sl [data-si="${i}"]`);s&&s.scrollIntoView({block:'nearest'})}
+ info(i);if(AV.m3)pin3d(i);
+ if(scroll&&!AV.m3){const b=$(`.pin[data-pi="${i}"]`),sc=$('#sc');if(b&&sc){const r=sc.getBoundingClientRect(),br=b.getBoundingClientRect();if(br.left<r.left||br.right>r.right||br.top<r.top||br.bottom>r.bottom){sc.scrollLeft+=br.left-r.left-r.width/2;sc.scrollTop+=br.top-r.top-r.height/2}}const s=$(`#sl [data-si="${i}"]`);s&&s.scrollIntoView({block:'nearest'})}
 }
 function opts(id,i){
  const p=P[id],right=p.pins[i][2];
@@ -189,7 +198,7 @@ function bab(n){
 /* ========== Organ 3D (viewer per organ) ========== */
 let OV=null,POG=null;
 const orgFn=o=>{const re=new RegExp(o[5]);return (n,g)=>re.test(n.replace(/\.([a-z]{0,2}\d{0,2}[lr]?)$/,'')+'|'+(g||[]).join('/'))};
-const ORGCAT=()=>[...new Set(ORG3D.map(o=>o[3]))];
+const ORGCAT=()=>[...new Set(ORG3D.map(o=>o[3]))].filter(c=>c!=='_');
 function orgChips(list){return list.map(o=>`<button class="ogc" data-og="${o[0]}">${o[1]}</button>`).join('')}
 function orgViewerHTML(){return `<div class="v3w o3v" id="o3v" hidden><div class="prog" id="o3pg">Memuat…</div>
  <div class="v3o" style="left:10px;top:10px"><button data-ov="0,.08,1">Depan</button><button data-ov="1,.08,.01">Samping</button><button data-ov="0,1,.01">Atas</button><button data-ov="0,.08,-1">Belakang</button></div>
@@ -224,11 +233,24 @@ async function mountOrg(id){
  try{for(const sy of o[4]){await OV.load(sy,p=>{pg.textContent='Memuat '+Math.round(p*100)+'%'})}}catch(e){pg.textContent='Model gagal dimuat. Periksa koneksi lalu coba lagi.';return}
  if(OV._cur!==id||!$('#o3v'))return;
  pg.style.display='none';
- const n=OV.organ(orgFn(o),$('#o3c').classList.contains('on'),(window.ORG3D_ONE||[]).includes(id));
+ const n=OV.organ(orgFn(o),$('#o3c').classList.contains('on'),(window.ORG3D_ONE||[]).includes(id),(window.ORG3D_NODEF||[]).includes(id));
  if(!n)$('#o3s').innerHTML='<p class="mut sm">Struktur ini tidak tersedia di model 3D.</p>';
 }
+let PINR=null;
+async function pinRe(lat){
+ if(!PINR){const [I,L]=await Promise.all([idx3(),lm3(),lat3()]);const nz=t=>t.toLowerCase().replace(/\([^)]*\)/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+  const R={};Object.entries(LAT).forEach(([e,l])=>R[nz(l)]=e);const EN={};I.forEach(x=>EN[nz(base3(x[0]))]=base3(x[0]));(L||[]).forEach(x=>EN[nz(x[0])]=x[0]);PINR={nz,R,EN}}
+ let pat=(window.PIN3D||{})[lat];
+ if(!pat){const k=PINR.nz(lat),e=PINR.R[k]||PINR.EN[k];if(e)pat='^'+e.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\||$)'}
+ if(!pat)return null;const re=new RegExp(pat);return (n,g)=>re.test(base3(n)+'|'+(g||[]).join('/'));
+}
+async function pin3d(i){
+ if(!AV||!AV.m3||!OV)return;const q=P[AV.id].pins[i];const fn=await pinRe(q[2]);
+ const ok=fn&&OV.pickSet(fn,(i+1)+'. '+q[2]);
+ const n=$('#p3x');n&&(n.innerHTML=ok?`<span class="chip" style="background:#3ad1ff;color:#0b0c0e">● Disorot di model 3D</span>`:`<span class="chip">Struktur ini tidak ada di model 3D</span>`);
+}
 function organPage(){
- V.innerHTML=`<div class="m3h"><div><h1 style="margin:0">Organ 3D</h1><p class="mut sm" style="margin:2px 0 0">${ORG3D.length} organ & struktur · model HD terisolasi</p></div><button class="btn g" data-go="model">3D seluruh tubuh</button></div>
+ V.innerHTML=`<div class="m3h"><div><h1 style="margin:0">Organ 3D</h1><p class="mut sm" style="margin:2px 0 0">${ORG3D.filter(o=>o[3]!=='_').length} organ & struktur · model HD terisolasi</p></div><button class="btn g" data-go="model">3D seluruh tubuh</button></div>
  ${orgViewerHTML()}
  <input class="srch" id="ogs" type="search" placeholder="Cari organ: jantung, koklea, paratiroid…" aria-label="Cari organ" style="margin:14px 0 4px">
  <div id="ogl">${ORGCAT().map(c=>`<h2 class="ogh">${c}</h2><div class="o3chips">${orgChips(ORG3D.filter(o=>o[3]===c))}</div>`).join('')}</div>

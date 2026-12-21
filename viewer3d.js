@@ -78,7 +78,7 @@ export function createViewer(el, opts = {}) {
   tag.addEventListener('click', e => { e.stopPropagation(); opts.onTag && opts.onTag() });
   const pv = new THREE.Vector3();
   function placeTag() {
-    if ((!sel && selLmI < 0) || !selPt) { tag.hidden = true; return }
+    if ((!sel && selLmI < 0 && !multi.length) || !selPt) { tag.hidden = true; return }
     pv.copy(selPt).project(cam); const x = (pv.x + 1) / 2 * W(), y = (1 - pv.y) / 2 * H();
     if (pv.z > 1 || x < -20 || y < -20 || x > W() + 20 || y > H() + 20) { tag.hidden = true; return }
     tag.hidden = false; tag.style.left = Math.round(Math.min(Math.max(x, 80), W() - 80)) + 'px'; tag.style.top = Math.round(Math.max(y, 56)) + 'px';
@@ -86,6 +86,7 @@ export function createViewer(el, opts = {}) {
   function isVis(o) { while (o) { if (!o.visible) return false; o = o.parent } return true }
   const selMaterial = inner(new THREE.MeshStandardMaterial({ color: 0x3ad1ff, emissive: 0x0b6f8a, roughness: .5 }));
   function select(m, user) {
+    if (multi.length && (m || user === true)) clearMulti();
     if (sel) { sel.material = selMat } sel = m; selLmI = -1; hl.visible = false; if (user === false) selPt = null;
     if (m) { selMat = m.material; m.material = selMaterial }
     if (m && !selPt) { const b = new THREE.Box3().setFromObject(m); selPt = b.getCenter(new THREE.Vector3()) }
@@ -132,6 +133,7 @@ export function createViewer(el, opts = {}) {
   function showLM(on) { lmOn = on; lmSync() }
   function lmInfo(i) { const r = LMD[i]; return { name: r[0], c: 'lm', sys: SYSI[r[1]], g: r[5] ? [r[5]] : [], lm: true, host: r[5] } }
   function selLM(i, user) {
+    if (user) clearMulti();
     if (sel) { sel.material = selMat; sel = null }
     selLmI = i; const r = LMD[i]; selPt = new THREE.Vector3(r[2], r[3], r[4]);
     hl.position.copy(selPt); hl.visible = true;
@@ -143,13 +145,13 @@ export function createViewer(el, opts = {}) {
   function applyShift() { if (shift) cam.setViewOffset(W(), H(), 0, H() * shift, W(), H()); else cam.clearViewOffset(); cam.updateProjectionMatrix(); dirty = true }
   function setShift(f) { if (f === shift) return; shift = f; applyShift() }
   // organ mode: show one organ (set of meshes), optional ghosted context, auto-frame
-  let orgFn = null, orgCtx = false, orgNames = null, orgOne = false;
+  let orgFn = null, orgCtx = false, orgNames = null, orgOne = false, orgNodef = false, multi = [];
   const LEFT = /\.[a-z]{0,2}\d{0,2}l$/;
   const OE = /\.[oe]\d*[lr]?$/;
-  function organ(fn, ctx, one) {
-    select(null); orgOne = !!one; orgFn = fn; orgCtx = !!ctx; const inS = []; orgNames = new Set();
+  function organ(fn, ctx, one, nodef) {
+    clearMulti(); select(null); orgOne = !!one; orgNodef = !!nodef; orgFn = fn; orgCtx = !!ctx; const inS = []; orgNames = new Set();
     meshes.forEach(m => {
-      const k = !OE.test(m.userData.name) && !(orgOne && LEFT.test(m.userData.name)) && fn(m.userData.name, m.userData.g || [], m.userData.sys);
+      const k = !OE.test(m.userData.name) && !(orgOne && LEFT.test(m.userData.name)) && !(orgNodef && m.userData.def) && fn(m.userData.name, m.userData.g || [], m.userData.sys);
       if (k) { m.visible = true; m.userData.ghost = 0; m.material = mat(m.userData.c); inS.push(m); orgNames.add(m.userData.name) }
       else if (ctx) { m.visible = !m.userData.def; m.userData.ghost = 1; m.material = ghostMat(m.userData.c) }
       else { m.visible = false; m.userData.ghost = 0; m.material = mat(m.userData.c) }
@@ -168,7 +170,25 @@ export function createViewer(el, opts = {}) {
     anim(s.center.clone(), s.center.clone().add(v.multiplyScalar(d)));
   }
   function reframe(dir) { if (orgFn) frameSet(meshes.filter(m => m.visible && !m.userData.ghost), dir) }
-  function setCtx(on) { if (orgFn) organ(orgFn, on, orgOne) }
+  function setCtx(on) { if (orgFn) organ(orgFn, on, orgOne, orgNodef) }
+  let xr = [];
+  function clearMulti() { multi.forEach(m => { m.material = m.userData.pm || mat(m.userData.c) }); multi = []; xr.forEach(m => { if (!m.userData.ghost) m.material = mat(m.userData.c) }); xr = [] }
+  // highlight every mesh matching fn (or a landmark) and frame it; returns false if nothing found
+  function pickSet(fn, label) {
+    clearMulti(); select(null);
+    const arr = meshes.filter(m => !OE.test(m.userData.name) && !(orgOne && LEFT.test(m.userData.name)) && fn(m.userData.name, m.userData.g || []));
+    if (arr.length) {
+      arr.forEach(m => { m.visible = true; m.userData.pm = m.userData.ghost ? ghostMat(m.userData.c) : mat(m.userData.c); m.material = selMaterial });
+      multi = arr; scene.updateMatrixWorld(true);
+      const inA = new Set(arr); meshes.forEach(m => { if (m.visible && !inA.has(m) && !m.userData.ghost) { m.material = ghostMat(m.userData.c); xr.push(m) } });
+      const b = new THREE.Box3(); arr.forEach(m => b.expandByObject(m)); selPt = b.getCenter(new THREE.Vector3());
+      tag.innerHTML = '<b></b>'; tag.firstChild.textContent = label || arr[0].userData.name; tag.hidden = false;
+      const dir = cam.position.clone().sub(ctl.target).normalize().toArray(); frameSet(arr, dir); dirty = true; return true;
+    }
+    const i = LMD.findIndex(r => fn(r[0], []) && (!orgNames || orgNames.has(r[5])) && !(orgOne && LEFT.test(r[5])));
+    if (i >= 0) { if (!lmOn) showLM(true); selLM(i, false); tag.firstChild.textContent = label || LMD[i][0]; const p = selPt.clone(); const dir = cam.position.clone().sub(ctl.target).normalize(); anim(p, p.clone().add(dir.multiplyScalar(Math.max(25, cam.position.distanceTo(ctl.target) * .6)))); return true }
+    return false;
+  }
   // section planes (sagittal / coronal / transverse)
   const plane = new THREE.Plane(); let cut = null;
   const helper = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x3ad1ff, transparent: true, opacity: .07, side: THREE.DoubleSide, depthWrite: false }));
@@ -212,5 +232,5 @@ export function createViewer(el, opts = {}) {
     if (dirty) { renderer.render(scene, cam); placeTag(); dirty = false }
   })(performance.now());
   function dispose() { alive = false; ro.disconnect(); ctl.dispose(); renderer.dispose(); renderer.domElement.remove(); tag.remove() }
-  return { organ, reframe, setCtx, get orgCtx() { return orgCtx }, get quality() { return Q }, load, hideSys, setShift, setCut, setLandmarks, showLM, lmByName, get lmOn() { return lmOn }, bounds, get cut() { return cut }, shown, select, focus, reset, hideSel, isolate, showAll, setGhost, byNameSel, visibleNames, highlight, view, dispose, get ghost() { return ghost }, get sel() { return sel && info(sel) }, meshes };
+  return { organ, pickSet, clearMulti, reframe, setCtx, get orgCtx() { return orgCtx }, get quality() { return Q }, load, hideSys, setShift, setCut, setLandmarks, showLM, lmByName, get lmOn() { return lmOn }, bounds, get cut() { return cut }, shown, select, focus, reset, hideSel, isolate, showAll, setGhost, byNameSel, visibleNames, highlight, view, dispose, get ghost() { return ghost }, get sel() { return sel && info(sel) }, meshes };
 }
