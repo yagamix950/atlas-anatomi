@@ -54,7 +54,7 @@ function beranda(){
  <p class="mut">Model 3D seluruh tubuh, atlas bergambar, ${MATERI.length} bab materi dari kepala sampai kaki, dan latihan untuk Kedokteran, Keperawatan, dan Kebidanan.</p>
  <div class="row" style="margin-top:12px;gap:14px"><div class="ringw" style="--p:${pc}"><div style="width:58px;height:58px;border-radius:50%;background:conic-gradient(var(--red) ${pc}%,var(--ln) 0);display:grid;place-items:center"><span style="width:44px;height:44px;border-radius:50%;background:var(--pn);display:grid;place-items:center;font:700 12px Sora">${pc}%</span></div></div><div><b>Target hari ini</b><br><span class="mut sm">${dx}/${TARGET} XP</span></div></div>
  ${cont}</div>
- <div class="pic" style="flex-direction:column;gap:10px"><img src="${img('rangka')}" alt="Ilustrasi kerangka manusia tampak depan" style="max-height:300px"><button class="btn" data-go="model">Buka anatomi 3D</button></div></section>
+ <div class="pic" style="flex-direction:column;gap:10px"><img src="${img('rangka')}" alt="Ilustrasi kerangka manusia tampak depan" style="max-height:300px"><div class="row" style="justify-content:center"><button class="btn" data-go="model">Anatomi 3D</button><button class="btn g" data-go="organ">Organ 3D</button></div></div></section>
  <div class="stats">
  <div class="card"><b>${Math.floor(S.xp/LV)+1}</b><span class="mut sm">Level · ${S.xp} XP</span><div class="bar" style="margin-top:8px"><i style="width:${(S.xp%LV)/LV*100}%"></i></div></div>
  <div class="card"><b>${seenN()}<span class="mut" style="font-size:15px">/${TOTAL}</span></b><span class="mut sm">Struktur dipelajari</span></div>
@@ -166,20 +166,76 @@ function block(b){
  return '';
 }
 function bab(n){
- const b=MATERI[n];if(!b)return materiList();S.last={t:'b',n};save();
+ if(OV){OV.dispose();OV=null}
+ const b=MATERI[n];if(!b)return materiList();const OL=ORG3D.filter(o=>o[6].includes(b.id));S.last={t:'b',n};save();
  const [r,br]=b.mm;
  V.innerHTML=`<div class="read"><div class="row" style="justify-content:space-between"><button class="btn g" data-go="materi">← Semua bab</button><span class="chip">${b.g}</span></div>
  <p class="mut" style="margin:16px 0 4px;font-weight:700">BAB ${n+1}</p><h1>${b.t}</h1><p class="intro">${b.intro}</p>
- <nav class="toc" aria-label="Isi bab"><a href="#m-mm">Mindmap</a>${b.sec.map((s,i)=>`<a href="#m-${i}">${s[0]}</a>`).join('')}<a href="#m-kl">Klinis</a><a href="#m-pp">Poin penting</a><a href="#m-gal">Galeri</a></nav>
+ <nav class="toc" aria-label="Isi bab"><a href="#m-mm">Mindmap</a>${OL.length?'<a href="#m-3d">Model 3D</a>':''}${b.sec.map((s,i)=>`<a href="#m-${i}">${s[0]}</a>`).join('')}<a href="#m-kl">Klinis</a><a href="#m-pp">Poin penting</a><a href="#m-gal">Galeri</a></nav>
  <h2 id="m-mm">Mindmap</h2><div class="mm"><div class="root">${r}</div><div class="br">${br.map(([t,ls],j)=>`<div class="bx" style="--c:${C[j%C.length]}"><b>${t}</b><ul>${ls.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div></div>
+ ${OL.length?`<h2 id="m-3d">Model 3D organ</h2><p class="mut sm" style="margin-top:-4px">Model HD tiap organ di bab ini. Ketuk nama organ, lalu putar, perbesar, dan ketuk bagiannya.</p><div class="o3chips">${orgChips(OL)}</div>${orgViewerHTML()}`:''}
  ${b.sec.map((s,i)=>`<h2 id="m-${i}">${s[0]}</h2>${s[1].map(block).join('')}`).join('')}
  <h2 id="m-kl">Aplikasi klinis per prodi</h2><div class="kl">${b.kl.map(([p,t])=>`<div class="card"><b>${p}</b>${t}</div>`).join('')}</div>
  <h2 id="m-pp">Poin penting</h2><div class="pp">${b.poin.map(x=>`<div>${x}</div>`).join('')}</div>
  <h2 id="m-gal">Galeri referensi</h2><p class="mut sm">Gambar berlabel (bahasa Inggris) dari OpenStax <i>Anatomy &amp; Physiology 2e</i>. Ketuk untuk memperbesar.</p><div class="gal" id="bgal"><span class="mut">Memuat…</span></div>
  <div class="row" style="margin-top:22px">${S.read.includes(n)?'<span class="chip" style="color:var(--ok)">✓ Bab selesai</span>':`<button class="btn" id="done">Tandai selesai · +40 XP</button>`}${KUIS.some(q=>q[0]===b.id)?`<button class="btn g" data-kb="${b.id}">Kuis bab ini</button>`:''}<button class="btn g" data-m3="${b.id}">Lihat di 3D</button>${n<MATERI.length-1?`<button class="btn o" data-go="bab-${n+2}">Bab ${n+2} →</button>`:''}</div></div>`;
  const d=$('#done');if(d)d.onclick=()=>{S.read.push(n);addXp(40,'+40 XP · bab selesai');bab(n)};
+ if(OL.length)wireOrg();
  figs().then(F=>{const g=$('#bgal');if(!g)return;const L=F.filter(f=>f.b===(b.gal||b.id));g.innerHTML=L.length?L.map(galItem).join(''):'<span class="mut sm">Untuk bab regional, gunakan gambar dari bab sistem terkait dan model 3D.</span>'});
  $$('.toc a').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById(a.getAttribute('href').slice(1)).scrollIntoView({behavior:'smooth'})});
+}
+
+
+/* ========== Organ 3D (viewer per organ) ========== */
+let OV=null,POG=null;
+const orgFn=o=>{const re=new RegExp(o[5]);return (n,g)=>re.test(n.replace(/\.([a-z]{0,2}\d{0,2}[lr]?)$/,'')+'|'+(g||[]).join('/'))};
+const ORGCAT=()=>[...new Set(ORG3D.map(o=>o[3]))];
+function orgChips(list){return list.map(o=>`<button class="ogc" data-og="${o[0]}">${o[1]}</button>`).join('')}
+function orgViewerHTML(){return `<div class="v3w o3v" id="o3v" hidden><div class="prog" id="o3pg">Memuat…</div>
+ <div class="v3o" style="left:10px;top:10px"><button data-ov="0,.08,1">Depan</button><button data-ov="1,.08,.01">Samping</button><button data-ov="0,1,.01">Atas</button><button data-ov="0,.08,-1">Belakang</button></div>
+ <div class="v3o" style="right:10px;top:10px;flex-direction:column"><button id="o3r" aria-label="Pusatkan kembali">⟲</button><button id="o3c" title="Tampilkan struktur sekitar secara transparan">Konteks</button><button id="o3l" title="Titik penanda pada organ ini">Penanda</button><button id="o3f">Penuh</button></div></div>
+ <div class="o3i" id="o3i"><span class="mut sm">👆 Pilih organ untuk membuka model 3D HD-nya. Putar dengan seret, perbesar dengan cubit, ketuk bagian mana pun untuk melihat namanya.</span></div>`}
+function wireOrg(){
+ $$('[data-og]').forEach(b=>b.onclick=()=>{mountOrg(b.dataset.og);const v=$('#o3v');v&&setTimeout(()=>v.scrollIntoView({behavior:'smooth',block:'center'}),60)});
+}
+async function mountOrg(id){
+ const o=ORG3D.find(x=>x[0]===id);if(!o||!$('#o3v'))return;
+ $$('[data-og]').forEach(b=>b.classList.toggle('on',b.dataset.og===id));
+ const box=$('#o3v'),pg=$('#o3pg');box.hidden=false;pg.style.display='';pg.textContent='Memuat model 3D…';
+ $('#o3i').innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline"><b style="font-size:17px">${o[1]}</b><i class="mut sm">${o[2]}</i></div><p class="mut sm" style="margin:4px 0 0">${o[7]}</p><div id="o3s"></div>`;
+ await lat3();
+ if(!OV){
+  let mod;try{mod=await import('./viewer3d.js')}catch(e){pg.textContent='3D tidak dapat dimuat di perangkat ini.';return}
+  if(!$('#o3v'))return;
+  OV=mod.createViewer($('#o3v'),{quality:Q3D(),label:i=>i.lm?lmN(i.name):nmL(i.name),
+   onSelect:inf=>{const s=$('#o3s');if(!s)return;if(!inf){s.innerHTML='';return}
+    const L=inf.lm?lmN(inf.name):nmL(inf.name),E=inf.lm?inf.name:nm3(inf.name),X=inf.lm&&LX(inf.name);
+    s.innerHTML=`<div class="o3p"><span class="chip" style="${inf.lm?'background:#ffd23a;color:#111':''}">${inf.lm?'● Penanda':(KAT3[inf.c]||'Struktur')}</span><b>${escA(L)}</b>${L!==E?`<span class="mut sm">${escA(E)}</span>`:''}${X?`<span class="sm"><b>Dilalui/isi:</b> ${escA(X[1])}</span>`:''}</div>`}});
+  lm3().then(L=>OV&&OV.setLandmarks(L));
+  $('#o3r').onclick=()=>OV.reframe();
+  $$('#o3v [data-ov]').forEach(b=>b.onclick=()=>OV.reframe(b.dataset.ov.split(',').map(Number)));
+  $('#o3c').onclick=async e=>{const on=!OV.orgCtx;e.target.classList.toggle('on',on);
+   if(on&&!OV.shown('skeletal')){pg.style.display='';pg.textContent='Memuat konteks tulang…';await OV.load('skeletal');pg.style.display='none'}
+   OV.setCtx(on)};
+  $('#o3l').onclick=e=>{OV.showLM(!OV.lmOn);e.target.classList.toggle('on',OV.lmOn)};
+  $('#o3f').onclick=()=>{const c=OV._cur;const oo=ORG3D.find(x=>x[0]===c);POG=c;PRE3D=oo?oo[4]:null;go('model')};
+ }
+ OV._cur=id;
+ try{for(const sy of o[4]){await OV.load(sy,p=>{pg.textContent='Memuat '+Math.round(p*100)+'%'})}}catch(e){pg.textContent='Model gagal dimuat. Periksa koneksi lalu coba lagi.';return}
+ if(OV._cur!==id||!$('#o3v'))return;
+ pg.style.display='none';
+ const n=OV.organ(orgFn(o),$('#o3c').classList.contains('on'),(window.ORG3D_ONE||[]).includes(id));
+ if(!n)$('#o3s').innerHTML='<p class="mut sm">Struktur ini tidak tersedia di model 3D.</p>';
+}
+function organPage(){
+ V.innerHTML=`<div class="m3h"><div><h1 style="margin:0">Organ 3D</h1><p class="mut sm" style="margin:2px 0 0">${ORG3D.length} organ & struktur · model HD terisolasi</p></div><button class="btn g" data-go="model">3D seluruh tubuh</button></div>
+ ${orgViewerHTML()}
+ <input class="srch" id="ogs" type="search" placeholder="Cari organ: jantung, koklea, paratiroid…" aria-label="Cari organ" style="margin:14px 0 4px">
+ <div id="ogl">${ORGCAT().map(c=>`<h2 class="ogh">${c}</h2><div class="o3chips">${orgChips(ORG3D.filter(o=>o[3]===c))}</div>`).join('')}</div>
+ <p class="credit">Model: Z-Anatomy (CC BY-SA 4.0) berbasis BodyParts3D, DBCLS. Model anatomi pria; organ reproduksi wanita belum tersedia dalam 3D.</p>`;
+ wireOrg();
+ $('#ogs').oninput=e=>{const v=e.target.value.trim().toLowerCase();$$('#ogl .ogc').forEach(b=>{const o=ORG3D.find(x=>x[0]===b.dataset.og);b.hidden=!!v&&!(o[1]+' '+o[2]+' '+o[7]).toLowerCase().includes(v)});$$('#ogl .ogh').forEach(h=>{const c=h.nextElementSibling;h.hidden=c.querySelectorAll('.ogc:not([hidden])').length===0;c.hidden=h.hidden})};
+ if(POG){const id=POG;POG=null;mountOrg(id)}
 }
 
 /* ========== latin ========== */
@@ -316,8 +372,8 @@ const bL=n=>LAT[base3(n)]||base3(n);
 const hit3=(x,v)=>x[0].toLowerCase().includes(v)||(LAT[base3(x[0])]||'').toLowerCase().includes(v);
 const trG=g=>{let x=g;for(const[a,b]of TRW)x=x.replace(a,b);return x};
 async function model(){
- if(Q3)Q3.active=false;const pre=PRE3D||['skeletal'];PRE3D=null;const psel=PSEL;PSEL=null;const pcut=PCUT;PCUT=null;const plm=PLM;PLM=null;
- V.innerHTML=`<div class="m3h"><div><h1 style="margin:0">Anatomi 3D</h1><p class="mut sm" style="margin:2px 0 0">2.300+ struktur · 750+ penanda · <button class="qchip" id="qb3" title="Ganti kualitas model">${Q3D()==='hd'?'HD':'Ringan'}</button></p></div><button class="btn" id="q3b">Uji 3D</button></div>
+ if(Q3)Q3.active=false;const pre=PRE3D||['skeletal'];PRE3D=null;const psel=PSEL;PSEL=null;const pcut=PCUT;PCUT=null;const plm=PLM;PLM=null;const pog=POG;POG=null;
+ V.innerHTML=`<div class="m3h"><div><h1 style="margin:0">Anatomi 3D</h1><p class="mut sm" style="margin:2px 0 0">2.300+ struktur · 750+ penanda · <button class="qchip" id="qb3" title="Ganti kualitas model">${Q3D()==='hd'?'HD':'Ringan'}</button></p></div><div class="row" style="gap:6px;flex:none"><button class="btn g" data-go="organ">Organ</button><button class="btn" id="q3b">Uji 3D</button></div></div>
  <div class="syschips" role="group" aria-label="Sistem tubuh">${SYSN.map(k=>`<button class="sc3" data-sy="${k}"><i style="background:${SYST[k][1]}"></i>${SYST[k][0]}</button>`).join('')}</div>
  <div class="sr3"><input class="srch" id="s3" type="search" placeholder="Cari: foramen ovale, N. vagus, valva…" aria-label="Cari struktur 3D" autocomplete="off"><div class="dd" id="dd3" hidden></div></div>
  <div class="v3w" id="v3"><div class="prog" id="pg">Memuat model 3D…</div>
@@ -352,6 +408,7 @@ async function model(){
   $$('#dd3 [data-lmn]').forEach(b=>b.onclick=async()=>{dd.hidden=true;$('#s3').value='';const k=SYSN[+b.dataset.sx];if(!VW.shown(k))await loadS(k);VW.lmByName(b.dataset.lmn);$('#lm3b').classList.add('on');if(!VW.ghost&&!VW.cut){VW.setGhost(true);$('#gh3').classList.add('on')}});
   $$('#dd3 [data-n3]').forEach(b=>b.onclick=async()=>{dd.hidden=true;$('#s3').value='';const k=SYSN[+b.dataset.sx];if(!VW.shown(k))await loadS(k);if(!VW.ghost){VW.setGhost(true);$('#gh3').classList.add('on')}VW.byNameSel(b.dataset.n3)})};
  for(const k of pre)await loadS(k);
+ if(pog){const oo=ORG3D.find(x=>x[0]===pog);if(oo){VW.organ(orgFn(oo),false,false);toast(oo[1]+' · ketuk “Semua” untuk kembali ke seluruh tubuh')}}
  if(plm){VW.showLM(true);$('#lm3b').classList.add('on')}
  if(pcut&&window._cutSet)window._cutSet(pcut[0],pcut[1]);
  if(psel){const x=I.find(r=>r[0]===psel);if(x){const k=SYSN[x[1]];if(!VW.shown(k))await loadS(k);VW.byNameSel(psel)}}
@@ -426,13 +483,13 @@ function cutUI(){
 /* ========== router ========== */
 function route(){
  const h=location.hash.slice(1)||'beranda';let m;
- const tab=h.startsWith('atlas')||h==='galeri'?'atlas':h.startsWith('bab')?'materi':h;
+ const tab=h.startsWith('atlas')||h==='galeri'?'atlas':h.startsWith('bab')?'materi':h==='organ'?'model':h;
  $$('.nv').forEach(n=>n.classList.toggle('on',n.dataset.go===tab));
- $$('.lbx').forEach(x=>x.remove());AV=null;if(VW&&h!=='model'){VW.dispose();VW=null}
+ $$('.lbx').forEach(x=>x.remove());AV=null;if(VW&&h!=='model'){VW.dispose();VW=null}if(OV){OV.dispose();OV=null}
  if((m=h.match(/^atlas-(.+)$/))&&P[m[1]])plate(m[1]);
  else if((m=h.match(/^bab-(\d+)$/))&&MATERI[m[1]-1])bab(m[1]-1);
  else if(h==='kuis'&&KB!=null){const b=KB;KB=null;kuisT(b)}
- else ({atlas:atlasList,materi:materiList,latin,kuis:kuisHome,cari,model,galeri}[h]||beranda)();
+ else ({atlas:atlasList,materi:materiList,latin,kuis:kuisHome,cari,model,galeri,organ:organPage}[h]||beranda)();
  window.claude?.hot?.snapshot?.(()=>({h:location.hash}));
 }
 document.addEventListener('click',e=>{

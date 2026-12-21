@@ -126,6 +126,7 @@ export function createViewer(el, opts = {}) {
         im.userData = { lm: 1, idx }; im.computeBoundingSphere(); scene.add(im); LMM[id] = im;
       }
       LMM[id].visible = lmOn && groups[id].visible;
+      if (LMM[id].visible) { const im = LMM[id], mt = new THREE.Matrix4(); im.userData.idx.forEach((i, k) => { const r = LMD[i]; const on = !orgNames || orgNames.has(r[5]); mt.makeTranslation(r[2], r[3], r[4]); if (!on) mt.scale(new THREE.Vector3(0, 0, 0)); im.setMatrixAt(k, mt) }); im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere() }
     }); dirty = true;
   }
   function showLM(on) { lmOn = on; lmSync() }
@@ -141,6 +142,33 @@ export function createViewer(el, opts = {}) {
   let shift = 0;
   function applyShift() { if (shift) cam.setViewOffset(W(), H(), 0, H() * shift, W(), H()); else cam.clearViewOffset(); cam.updateProjectionMatrix(); dirty = true }
   function setShift(f) { if (f === shift) return; shift = f; applyShift() }
+  // organ mode: show one organ (set of meshes), optional ghosted context, auto-frame
+  let orgFn = null, orgCtx = false, orgNames = null, orgOne = false;
+  const LEFT = /\.[a-z]{0,2}\d{0,2}l$/;
+  const OE = /\.[oe]\d*[lr]?$/;
+  function organ(fn, ctx, one) {
+    select(null); orgOne = !!one; orgFn = fn; orgCtx = !!ctx; const inS = []; orgNames = new Set();
+    meshes.forEach(m => {
+      const k = !OE.test(m.userData.name) && !(orgOne && LEFT.test(m.userData.name)) && fn(m.userData.name, m.userData.g || [], m.userData.sys);
+      if (k) { m.visible = true; m.userData.ghost = 0; m.material = mat(m.userData.c); inS.push(m); orgNames.add(m.userData.name) }
+      else if (ctx) { m.visible = !m.userData.def; m.userData.ghost = 1; m.material = ghostMat(m.userData.c) }
+      else { m.visible = false; m.userData.ghost = 0; m.material = mat(m.userData.c) }
+    });
+    ghost = !!ctx; lmSync(); frameSet(inS); dirty = true; return inS.length;
+  }
+  function frameSet(arr, dir) {
+    if (!arr || !arr.length) return;
+    scene.updateMatrixWorld(true);
+    const b = new THREE.Box3(); arr.forEach(m => b.expandByObject(m));
+    const s = b.getBoundingSphere(new THREE.Sphere()), r = Math.max(s.radius, .15);
+    const vf = cam.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * cam.aspect), d = r / Math.sin(Math.min(vf, hf)) * 1.05;
+    cam.near = Math.max(.01, r * .01); cam.far = Math.max(2000, d * 20); cam.updateProjectionMatrix(); applyShift();
+    ctl.minDistance = Math.max(.05, r * .15);
+    const v = dir ? new THREE.Vector3(...dir) : new THREE.Vector3(0, .08, 1); v.normalize();
+    anim(s.center.clone(), s.center.clone().add(v.multiplyScalar(d)));
+  }
+  function reframe(dir) { if (orgFn) frameSet(meshes.filter(m => m.visible && !m.userData.ghost), dir) }
+  function setCtx(on) { if (orgFn) organ(orgFn, on, orgOne) }
   // section planes (sagittal / coronal / transverse)
   const plane = new THREE.Plane(); let cut = null;
   const helper = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x3ad1ff, transparent: true, opacity: .07, side: THREE.DoubleSide, depthWrite: false }));
@@ -184,5 +212,5 @@ export function createViewer(el, opts = {}) {
     if (dirty) { renderer.render(scene, cam); placeTag(); dirty = false }
   })(performance.now());
   function dispose() { alive = false; ro.disconnect(); ctl.dispose(); renderer.dispose(); renderer.domElement.remove(); tag.remove() }
-  return { get quality() { return Q }, load, hideSys, setShift, setCut, setLandmarks, showLM, lmByName, get lmOn() { return lmOn }, bounds, get cut() { return cut }, shown, select, focus, reset, hideSel, isolate, showAll, setGhost, byNameSel, visibleNames, highlight, view, dispose, get ghost() { return ghost }, get sel() { return sel && info(sel) }, meshes };
+  return { organ, reframe, setCtx, get orgCtx() { return orgCtx }, get quality() { return Q }, load, hideSys, setShift, setCut, setLandmarks, showLM, lmByName, get lmOn() { return lmOn }, bounds, get cut() { return cut }, shown, select, focus, reset, hideSel, isolate, showAll, setGhost, byNameSel, visibleNames, highlight, view, dispose, get ghost() { return ghost }, get sel() { return sel && info(sel) }, meshes };
 }
