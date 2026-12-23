@@ -749,19 +749,19 @@ function kbdHTML(){const R=['qwertyuiop','asdfghjkl','zxcvbnm'];return `<div cla
 function kbdWire(inp,onEnter,onHint){$$('#kbd [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='ok')return onEnter();if(k==='hint')return onHint();if(k==='⌫')inp.value=inp.value.slice(0,-1);else inp.value+=k;inp.dispatchEvent(new Event('input'))})}
 
 /* ---------- Video sistem organ ---------- */
-const VCL=location.hostname.includes('claude'),vsrc=v=>VCL&&VBLOB[v[0]]?VBLOB[v[0]]:`video/${v[0]}.mp4`,vdur=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-function vcard(v){return `<button class="vcd" data-go="video-${v[0]}"><span class="vth"><img src="video/${v[0]}.webp" alt="" loading="lazy"><i class="vpl" aria-hidden="true"></i><em>${vdur(v[5])}</em></span><b>${v[1]}</b><small>${(S.vid||[]).includes(v[0])?'✓ Sudah ditonton':v[2]}</small></button>`}
+const VCL=location.hostname.includes('claude'),vsrc=v=>VCL&&VBLOB[v[0]]?VBLOB[v[0]]:`video/${v[0]}.mp4?v=2`,vdur=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function vcard(v){return `<button class="vcd" data-go="video-${v[0]}"><span class="vth"><img src="video/${v[0]}.webp?v=2" alt="" loading="lazy"><i class="vpl" aria-hidden="true"></i><em>${vdur(v[5])}</em></span><b>${v[1]}</b><small>${(S.vid||[]).includes(v[0])?'✓ Sudah ditonton':v[2]}</small></button>`}
 function video(){
  const n=(S.vid||[]).length,G=[...new Set(VIDEO.map(v=>v[3]))];
- V.innerHTML=`<div class="pgh"><div><h1>Video sistem organ</h1><p class="mut">Satu video sekitar satu menit untuk tiap sistem. ${n} dari ${VIDEO.length} sudah ditonton.</p></div></div>${G.map(g=>`<h2>${g}</h2><div class="vgrid">${VIDEO.filter(v=>v[3]===g).map(vcard).join('')}</div>`).join('')}`;
+ V.innerHTML=`<div class="pgh"><div><h1>Video sistem organ</h1><p class="mut">Tiap struktur dipasang satu per satu dengan istilah medisnya, sekitar tiga menit per video. ${n} dari ${VIDEO.length} sudah ditonton.</p></div></div>${G.map(g=>`<h2>${g}</h2><div class="vgrid">${VIDEO.filter(v=>v[3]===g).map(vcard).join('')}</div>`).join('')}`;
 }
 function videoPg(id){
  const i=VIDEO.findIndex(v=>v[0]===id),v=VIDEO[i],nx=VIDEO[(i+1)%VIDEO.length],bs=v[4].map(b=>[MATERI.findIndex(m=>m.id===b),b]).filter(x=>x[0]>=0);
- V.innerHTML=`<button class="btn g" data-go="video">← Semua video</button><div class="vpg"><div class="vbox"><video id="vv" controls playsinline preload="metadata" poster="video/${id}.webp" src="${vsrc(v)}"></video><p class="mut sm" id="vmsg" role="status"></p></div>
+ V.innerHTML=`<button class="btn g" data-go="video">← Semua video</button><div class="vpg"><div class="vbox"><video id="vv" controls playsinline preload="metadata" poster="video/${id}.webp?v=2" src="${vsrc(v)}"></video><p class="mut sm" id="vmsg" role="status"></p></div>
  <div><h1>${v[1]}</h1><p class="intro">${v[2]}.</p><div class="row" role="group" aria-label="Kecepatan putar">${[.75,1,1.25,1.5].map(r=>`<button class="btn ${r===1?'':'g'} vsp" data-r="${r}" aria-pressed="${r===1}">${String(r).replace('.',',')}×</button>`).join('')}</div>
  <h2>Lanjut belajar</h2><div class="vln">${bs.map(([n])=>`<button class="btn g" data-go="bab-${n+1}">Bab ${n+1}: ${MATERI[n].t}</button>`).join('')}${bs[0]&&KUIS.some(q=>q[0]===bs[0][1])?`<button class="btn" data-kb="${bs[0][1]}">Kerjakan kuisnya</button>`:''}<button class="btn o" data-go="video-${nx[0]}">Video berikutnya: ${nx[1]} →</button></div>
  <details class="card vtx"><summary>Naskah video</summary>${v[6].map(x=>`<p>${escA(x)}</p>`).join('')}</details>
- <p class="mut sm">Suara narasi sintetis. Model 3D: Z-Anatomy (CC BY-SA 4.0), berbasis BodyParts3D © DBCLS.${id==='wanita'?' Uterus, tuba, dan ovarium di video ini adalah model ilustrasi.':''}</p></div></div>`;
+ <p class="mut sm">Suara narasi sintetis (Supertonic 3). Model 3D: Z-Anatomy (CC BY-SA 4.0), berbasis BodyParts3D © DBCLS.${id==='wanita'?' Uterus, tuba, ovarium, dan vagina di video ini adalah model ilustrasi.':id==='kemih'?' Nefron adalah model ilustrasi.':id==='jantung'?' Sistem konduksi adalah model ilustrasi.':id==='limfatik'?' Duktus limfatik dan kuman adalah model ilustrasi.':id==='paru'?' Alveoli dan kapiler adalah model ilustrasi.':id==='telinga'?' Liang telinga adalah model ilustrasi.':''}</p></div></div>`;
  const e=$('#vv'),msg=$('#vmsg');let tr=0;
  e.onerror=async()=>{if(tr++)return msg.textContent='Video gagal dimuat. Periksa koneksi, lalu buka lagi halaman ini.';msg.textContent='Memuat video…';
   try{const r=await fetch(vsrc(v));if(!r.ok)throw 0;const u=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'video/mp4'}));if(!e.isConnected)return URL.revokeObjectURL(u);e.src=u;msg.textContent=''}catch(_){msg.textContent='Video gagal dimuat. Periksa koneksi, lalu buka lagi halaman ini.'}};
