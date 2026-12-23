@@ -15,7 +15,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const dstr=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const today=()=>dstr(new Date());
 const yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)};
-const LV=300,TARGET=60;
+const LV=300;
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const seenN=()=>Object.values(S.seen).reduce((a,x)=>a+x.length,0);
 let tt;const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1500)};
@@ -42,36 +42,42 @@ function crop(id,i,h=250){
 }
 
 /* ========== beranda ========== */
+const SYSCARD=[['Tulang','p-rangka','skeletal','#e8dcc0','Kerangka, tengkorak, vertebra'],['Otot','p-otot','muscular','#d06a5b','600+ otot, origo-insersio'],['Organ dalam','p-cerna','visceral','#e08a6a','Cerna, napas, kemih'],['Otak & saraf','otak','nervous','#f2c94c','Otak, saraf kranial, pleksus'],['Jantung & pembuluh','jantung','cardio','#e0584b','Jantung, aorta, vena kava'],['Indera','telinga','nervous','#7fb7e6','Mata, telinga, lidah'],['Limfoid & endokrin','limpa','lymph','#9b8ad6','Limpa, timus, KGB, tiroid']];
 function beranda(){
  const h=new Date().getHours(),sap=h<11?'Selamat pagi':h<15?'Selamat siang':h<19?'Selamat sore':'Selamat malam';
- const dx=S.dday===today()?S.dx:0,pc=Math.min(100,Math.round(dx/TARGET*100));
- let cont='';
- if(S.last&&S.last.t==='p'&&P[S.last.id]){const p=P[S.last.id];cont=`<div class="cont"><img src="${img(p.id)}" alt=""><div style="flex:1"><span class="mut sm">Lanjutkan atlas</span><h3 style="margin:2px 0">${p.t}</h3><span class="mut sm">${(S.seen[p.id]||[]).length}/${p.pins.length} struktur dipelajari</span></div><button class="btn" data-go="atlas-${p.id}">Buka</button></div>`}
- else{const n=S.last&&S.last.t==='b'?S.last.n:Math.max(0,MATERI.findIndex((_,i)=>!S.read.includes(i)));const b=MATERI[n]||MATERI[0];cont=`<div class="cont"><img src="${img((b.fig||['rangka'])[0])}" alt=""><div style="flex:1"><span class="mut sm">Lanjutkan materi</span><h3 style="margin:2px 0">Bab ${n+1} · ${b.t}</h3><span class="mut sm">${b.s}</span></div><button class="btn" data-go="bab-${n+1}">Buka</button></div>`}
- V.innerHTML=`<section class="hero"><div>
- <div class="row"><span class="chip r">${S.streak?'🔥 '+S.streak+' hari beruntun':'Mulai streak hari ini'}</span><span class="chip">2.300+ struktur 3D · ${TOTAL} pin 2D</span></div>
- <h1 style="margin-top:14px">${sap}, siap menghafal anatomi?</h1>
- <p class="mut">Model 3D seluruh tubuh, atlas bergambar, ${MATERI.length} bab materi dari kepala sampai kaki, dan latihan untuk Kedokteran, Keperawatan, dan Kebidanan.</p>
- <div class="row" style="margin-top:12px;gap:14px"><div class="ringw" style="--p:${pc}"><div style="width:58px;height:58px;border-radius:50%;background:conic-gradient(var(--red) ${pc}%,var(--ln) 0);display:grid;place-items:center"><span style="width:44px;height:44px;border-radius:50%;background:var(--pn);display:grid;place-items:center;font:700 12px Sora">${pc}%</span></div></div><div><b>Target hari ini</b><br><span class="mut sm">${dx}/${TARGET} XP</span></div></div>
- ${cont}</div>
- <div class="pic" style="flex-direction:column;gap:10px"><img src="${img('rangka')}" alt="Ilustrasi kerangka manusia tampak depan" style="max-height:300px"><div class="row" style="justify-content:center"><button class="btn" data-go="model">Anatomi 3D</button><button class="btn g" data-go="organ">Organ 3D</button></div></div></section>
- <div class="stats">
- <div class="card"><b>${Math.floor(S.xp/LV)+1}</b><span class="mut sm">Level · ${S.xp} XP</span><div class="bar" style="margin-top:8px"><i style="width:${(S.xp%LV)/LV*100}%"></i></div></div>
- <div class="card"><b>${seenN()}<span class="mut" style="font-size:15px">/${TOTAL}</span></b><span class="mut sm">Struktur dipelajari</span></div>
- <div class="card"><b>${S.read.length}<span class="mut" style="font-size:15px">/${MATERI.length}</span></b><span class="mut sm">Bab selesai</span></div>
- <div class="card"><b>${S.qn+S.iq?Math.round((S.qok+S.iok)/(S.qn+S.iq)*100)+'%':'–'}</b><span class="mut sm">Akurasi kuis</span></div></div>
- <div class="sec-h"><h2>Cara belajar di sini</h2></div>
- <div class="how">
-  <button data-go="model"><span class="ic" style="background:#3ad1ff">3D</span><b>Anatomi 3D</b><span class="mut sm">Putar seluruh tubuh, nyalakan tulang–otot–saraf–organ, ketuk untuk nama</span></button>
-  <button data-go="galeri"><span class="ic" style="background:${C[4]}">G</span><b>Galeri 400+ gambar</b><span class="mut sm">Gambar berlabel OpenStax per bab</span></button>
-  <button data-go="atlas"><span class="ic" style="background:${C[0]}">A</span><b>Atlas bergambar</b><span class="mut sm">${TOTAL} struktur di ${ATLAS.length} ilustrasi — perbesar, ketuk pin, baca keterangannya</span></button>
-  <button data-go="materi"><span class="ic" style="background:${C[1]}">M</span><b>Materi ${MATERI.length} bab</b><span class="mut sm">Subbab, tabel, mindmap, poin klinis per prodi</span></button>
-  <button data-go="latin"><span class="ic" style="background:${C[2]}">L</span><b>Hafal istilah Latin</b><span class="mut sm">Lihat gambar, ketik nama Latinnya</span></button>
-  <button data-go="kuis"><span class="ic" style="background:${C[3]}">K</span><b>Kuis teori & gambar</b><span class="mut sm">${KUIS.length} soal + tebak struktur dari gambar</span></button>
+ const dx=S.dday===today()?S.dx:0,pc=Math.min(100,Math.round(dx/TGT()*100));
+ const nB=Math.max(0,MATERI.findIndex((_,i)=>!S.read.includes(i))),lb=S.last&&S.last.t==='b'?S.last.n:nB,B=MATERI[lb]||MATERI[0];
+ const o3=ORG3D.find(o=>o[6].includes(B.id)&&o[3]!=='_')||ORG3D[0];
+ const due=revDue().length,k3=(S.s3||[]).length;
+ V.innerHTML=`<section class="dash">
+ <span class="eyebrow">${sap} 👋</span>
+ <h1 class="serif">Siap belajar anatomi hari ini?</h1>
+ <p class="mut">${k3} dari 2.300+ struktur 3D sudah kamu kenali. Sedikit demi sedikit, tapi rutin.</p>
+ <div class="contc">
+  <div class="cct"><span class="chip acc">LANJUTKAN</span><h2 class="serif">${B.t}</h2><p class="mut sm">${B.s}</p>
+   <div class="row"><button class="btn" data-go="bab-${lb+1}">▶ Lanjut belajar</button><button class="btn g" data-og3="${o3[0]}">◆ Lihat 3D</button><button class="btn o" data-go="jalur">Jalur belajar</button></div></div>
+  <div class="ccp"><img src="img3d/${SYSTH(B.id)}.webp" alt="" onerror="this.src='${img((B.fig||['rangka'])[0])}';this.style.background='#fff'"></div>
  </div>
- <div class="sec-h"><h2>Sistem tubuh</h2><button class="btn g" data-go="atlas">Semua plate</button></div>
- <div class="plates">${GRUP.map(g=>{const ps=ATLAS.filter(p=>p.g===g);return `<button class="pl" data-go="atlas-${ps[0].id}"><img src="${img(ps[0].id)}" alt="" loading="lazy"><b>${g}</b><small>${ps.length} plate · ${ps.reduce((a,p)=>a+p.pins.length,0)} struktur</small></button>`}).join('')}</div>`;
+ <div class="tiles">
+  <div class="tile"><div class="ring" style="--p:${pc}"><span>${pc}%</span></div><div><small class="mut">Target harian</small><b>${dx}/${TGT()} XP</b><small class="mut">Tingkat ${Math.floor(S.xp/LV)+1}</small></div></div>
+  <button class="tile" data-go="ulasan"><span class="ti" style="background:#3b82f6">↻</span><div><b>Ulasan</b><small class="mut">${due?due+' kartu jatuh tempo':'Tidak ada yang jatuh tempo'}</small></div></button>
+  <div class="tile"><span class="ti" style="background:#22c55e">🔥</span><div><b>${S.streak||0} hari</b><small class="mut">Hari beruntun</small></div></div>
+  <button class="tile" id="ujk"><span class="ti" style="background:#a855f7">⚡</span><div><b>Ujian kilat</b><small class="mut">10 soal acak</small></div></button>
+ </div>
+ <button class="banner" data-go="bedah"><span class="ti" style="background:#ef4444">🔪</span><div><b>Simulasi pembedahan 3D</b><small class="mut">Diseksi toraks, abdomen, kepala, leher, tungkai lapis demi lapis</small></div><span class="chip acc">Coba</span></button>
+ <div class="sec-h"><h2 class="serif">Sistem tubuh</h2><button class="btn g" data-go="organ">Semua organ</button></div>
+ <div class="syc">${SYSCARD.map(c=>`<button class="sy" data-og3="${c[1]}" style="--c:${c[3]}"><img src="img3d/${c[1]}.webp" alt="" loading="lazy" onerror="this.remove()"><b>${c[0]}</b><small>${c[4]}</small></button>`).join('')}</div>
+ <div class="sec-h"><h2 class="serif">Cara belajar di sini</h2></div>
+ <div class="how4">
+  <button data-go="model"><span class="ti" style="background:#f0b43c;color:#1a1408">1</span><b>Pelajari</b><small class="mut">Putar model 3D HD, ketuk struktur, ikuti percabangan; baca bab bermindmap.</small></button>
+  <button data-go="latin"><span class="ti" style="background:#3b82f6">2</span><b>Ketik</b><small class="mut">Hafal istilah Latin sambil mengetik dengan struktur yang disorot di 3D.</small></button>
+  <button data-go="kuis"><span class="ti" style="background:#22c55e">3</span><b>Tanya</b><small class="mut">${KUIS.length} soal teori + kuis gambar + Uji 3D.</small></button>
+  <button data-go="ulasan"><span class="ti" style="background:#a855f7">4</span><b>Ulang</b><small class="mut">Yang salah muncul lagi dengan jarak 1–30 hari.</small></button>
+ </div></section>`;
+ $$('[data-og3]').forEach(b=>b.onclick=()=>{POG=b.dataset.og3;go('organ')});
+ $('#ujk').onclick=()=>{go('kuis');setTimeout(()=>kuisT(null),30)};
 }
+const SYSTH=id=>({term:'p-rangka',axial:'tengkorak','d-tengkorak':'tengkorak',apend:'p-rangka',artro:'lutut',otot1:'p-otot',otot2:'p-otot',ssp:'otak','d-otak':'otak',kranial:'otak',spinal:'otak',otonom:'otak',jsaraf:'otak',jantung:'jantung','d-jantung':'jantung','d-pembuluh':'jantung',vaskular:'jantung',limfe:'limpa',respi:'p-cerna','d-paru':'p-cerna',cerna:'p-cerna',urin:'p-cerna',repro:'p-cerna',endo:'limpa',indera:'telinga',integ:'p-otot',janin:'p-rangka'}[id]||'p-rangka');
 
 /* ========== atlas ========== */
 function atlasList(){
@@ -203,6 +209,7 @@ function orgChips(list){return list.map(o=>`<button class="ogc" data-og="${o[0]}
 function orgViewerHTML(){return `<div class="v3w o3v" id="o3v" hidden><div class="prog" id="o3pg">Memuat…</div>
  <div class="v3o" style="left:10px;top:10px"><button data-ov="0,.08,1">Depan</button><button data-ov="1,.08,.01">Samping</button><button data-ov="0,1,.01">Atas</button><button data-ov="0,.08,-1">Belakang</button></div>
  <div class="v3o" style="right:10px;top:10px;flex-direction:column"><button id="o3r" aria-label="Pusatkan kembali">⟲</button><button id="o3c" title="Tampilkan struktur sekitar secara transparan">Konteks</button><button id="o3l" title="Titik penanda pada organ ini">Penanda</button><button id="o3f">Penuh</button></div></div>
+ <div class="exp3" id="oexw" hidden><span>Sebar</span><input type="range" id="oex" min="0" max="100" value="0" aria-label="Sebar struktur"><span class="mut sm" id="oexv">0%</span></div>
  <div class="o3i" id="o3i"><span class="mut sm">👆 Pilih organ untuk membuka model 3D HD-nya. Putar dengan seret, perbesar dengan cubit, ketuk bagian mana pun untuk melihat namanya.</span></div>`}
 function wireOrg(){
  $$('[data-og]').forEach(b=>b.onclick=()=>{mountOrg(b.dataset.og);const v=$('#o3v');v&&setTimeout(()=>v.scrollIntoView({behavior:'smooth',block:'center'}),60)});
@@ -228,13 +235,15 @@ async function mountOrg(id){
    if(on&&!OV.shown('skeletal')){pg.style.display='';pg.textContent='Memuat konteks tulang…';await OV.load('skeletal');pg.style.display='none'}
    OV.setCtx(on)};
   $('#o3l').onclick=e=>{OV.showLM(!OV.lmOn);e.target.classList.toggle('on',OV.lmOn)};
+  $('#oex').oninput=e=>{OV.setExplode(e.target.value/100);$('#oexv').textContent=e.target.value+'%'};
   $('#o3f').onclick=()=>{const c=OV._cur;const oo=ORG3D.find(x=>x[0]===c);POG=c;PRE3D=oo?oo[4]:null;go('model')};
  }
  OV._cur=id;
  try{for(const sy of o[4]){await OV.load(sy,p=>{pg.textContent='Memuat '+Math.round(p*100)+'%'})}}catch(e){pg.textContent='Model gagal dimuat. Periksa koneksi lalu coba lagi.';return}
  if(OV._cur!==id||!$('#o3v'))return;
  pg.style.display='none';
- const n=OV.organ(orgFn(o),$('#o3c').classList.contains('on'),(window.ORG3D_ONE||[]).includes(id),(window.ORG3D_NODEF||[]).includes(id));
+ const ex=$('#oex');if(ex){ex.value=0;$('#oexv').textContent='0%';$('#oexw').hidden=false}OV.setExplode(0);
+ const n=OV.organ(orgFn(o),$('#o3c').classList.contains('on'),(window.ORG3D_ONE||[]).includes(id),(window.ORG3D_NODEF||[]).includes(id));OV.resetExplodeCentre();
  if(!n)$('#o3s').innerHTML='<p class="mut sm">Struktur ini tidak tersedia di model 3D.</p>';
 }
 let TREEP=null;
@@ -244,7 +253,7 @@ const DK=(b,g)=>{const D=window.DESKID||{};const up=t=>t.charAt(0).toUpperCase()
 function deskHTML(b,g){const d=DK(b,g);if(!d)return '';const row=(t,v)=>v&&v!=='—'?`<div><b>${t}</b>${escA(v)}</div>`:'';
  return `<p class="dk0">${escA(d[0])}</p><div class="lmx">${row(/^V\.|^Vv\.|vena|anak sungai/i.test(d[0]+d[1])&&/Anak sungai/.test(d[1])?'Anak sungai / muara':'Percabangan / isi',d[1])}${row('Memperdarahi / fungsi',d[2])}${row('Klinis',d[3])}</div>`}
 function treeHTML(b,T){if(!T)return '';const p=T.P[b],ch=[...new Set(T.C[b]||[])];if(!p&&!ch.length)return '';
- return `<div class="tr3">${p?`<div class="trp"><span>Cabang dari</span><button class="nv up" data-nav="${escA(p)}">↑ ${escA(nmL(p))}</button></div>`:''}${ch.length?`<div class="trp"><span>Percabangan (${ch.length})</span></div><div class="nvw">${ch.map(c=>`<button class="nv" data-nav="${escA(c)}">${escA(nmL(c))}</button>`).join('')}</div><button class="nv all" data-sub="${escA(b)}">✦ Sorot seluruh percabangan</button>`:''}</div>`}
+ return `<div class="tr3">${p?`<div class="trp"><span>Cabang dari</span><button class="tnv up" data-nav="${escA(p)}">↑ ${escA(nmL(p))}</button></div>`:''}${ch.length?`<div class="trp"><span>Percabangan (${ch.length})</span></div><div class="nvw">${ch.map(c=>`<button class="tnv" data-nav="${escA(c)}">${escA(nmL(c))}</button>`).join('')}</div><button class="tnv all" data-sub="${escA(b)}">✦ Sorot seluruh percabangan</button>`:''}</div>`}
 document.addEventListener('click',async e=>{const n=e.target.closest&&e.target.closest('[data-nav],[data-sub]');if(!n)return;
  const V=(n.closest('#i3')&&VW)||(n.closest('#o3i')&&OV);if(!V)return;e.preventDefault();
  const [I,T]=await Promise.all([idx3(),tree3()]);
@@ -271,11 +280,11 @@ async function pin3d(i){
  const n=$('#p3x');n&&(n.innerHTML=ok?`<span class="chip" style="background:#3ad1ff;color:#0b0c0e">● Disorot di model 3D</span>`:`<span class="chip">Struktur ini tidak ada di model 3D</span>`);
 }
 function organPage(){
- V.innerHTML=`<div class="m3h"><div><h1 style="margin:0">Organ 3D</h1><p class="mut sm" style="margin:2px 0 0">${ORG3D.filter(o=>o[3]!=='_').length} organ & struktur · model HD terisolasi</p></div><button class="btn g" data-go="model">3D seluruh tubuh</button></div>
- ${orgViewerHTML()}
+ V.innerHTML=`<div class="orgpage"><div class="m3h"><div><h1 style="margin:0">Organ 3D</h1><p class="mut sm" style="margin:2px 0 0">${ORG3D.filter(o=>o[3]!=='_').length} organ & struktur · model HD terisolasi</p></div><button class="btn g" data-go="model">3D seluruh tubuh</button></div>
+ <div class="orgR">${orgViewerHTML()}</div>
  <input class="srch" id="ogs" type="search" placeholder="Cari organ: jantung, koklea, paratiroid…" aria-label="Cari organ" style="margin:14px 0 4px">
- <div id="ogl">${ORGCAT().map(c=>`<h2 class="ogh">${c}</h2><div class="o3chips">${orgChips(ORG3D.filter(o=>o[3]===c))}</div>`).join('')}</div>
- <p class="credit">Model: Z-Anatomy (CC BY-SA 4.0) berbasis BodyParts3D, DBCLS. Model anatomi pria; organ reproduksi wanita belum tersedia dalam 3D.</p>`;
+ <div id="ogl">${ORGCAT().map(c=>`<h2 class="ogh">${c}</h2><div class="o3chips ogcards">${ORG3D.filter(o=>o[3]===c).map(o=>`<button class="ogc card2" data-og="${o[0]}"><b>${o[1]}</b><small class="mut">${o[2]}</small><small>${o[7]}</small></button>`).join('')}</div>`).join('')}</div>
+ <p class="credit">Model: Z-Anatomy (CC BY-SA 4.0) berbasis BodyParts3D, DBCLS. Model anatomi pria; organ reproduksi wanita belum tersedia dalam 3D.</p></div>`;
  wireOrg();
  $('#ogs').oninput=e=>{const v=e.target.value.trim().toLowerCase();$$('#ogl .ogc').forEach(b=>{const o=ORG3D.find(x=>x[0]===b.dataset.og);b.hidden=!!v&&!(o[1]+' '+o[2]+' '+o[7]).toLowerCase().includes(v)});$$('#ogl .ogh').forEach(h=>{const c=h.nextElementSibling;h.hidden=c.querySelectorAll('.ogc:not([hidden])').length===0;c.hidden=h.hidden})};
  if(POG){const id=POG;POG=null;mountOrg(id)}
@@ -289,25 +298,38 @@ const expd=s=>norm(s).split(' ').map(w=>EXP[w]||w).join(' ');
 const LPOOL=[...ATLAS.filter(p=>p.id!=='dermatom').flatMap(p=>p.pins.map((q,i)=>({lat:clean(q[2]),id:q[3],g:p.g,p:p.id,i}))).filter(x=>!/[&\/–]/.test(x.lat)&&x.lat.length<=32),...LATIN_EXTRA.map(([l,i])=>({lat:l,id:i,g:'Istilah dasar'}))];
 const LUNIQ=[];{const s=new Set();LPOOL.forEach(x=>{const k=x.lat.toLowerCase()+'|'+x.id;if(!s.has(k)){s.add(k);LUNIQ.push(x)}})}
 let LQ=null;
+let LMODE='2d';const KBD=()=>(S.kbd??(matchMedia('(pointer:coarse)').matches?'1':'0'))==='1';
 function latin(){
  const gs=['Semua',...GRUP,'Istilah dasar'];
  V.innerHTML=`<h1>Hafal istilah Latin</h1><p class="mut">Lihat struktur yang ditandai, baca artinya, lalu ketik nama Latinnya. ${LUNIQ.length} istilah. Singkatan N., M., A., V., Lig. boleh ditulis lengkap.</p>
  <div class="row" style="margin:0 0 16px"><label class="sm mut" for="lg">Topik</label><select class="sel" id="lg">${gs.map(g=>`<option>${g}</option>`).join('')}</select><span class="chip" id="lsc">Benar 0 · Combo 0</span></div>
- <div class="ty"><div id="lpic"></div><span class="chip" id="lct"></span><p class="q" id="lq"></p><div class="ans" id="lans" aria-hidden="true"></div>
+ <div class="seg lm3" style="max-width:360px;margin:0 auto 12px"><button data-lm="2d" class="${LMODE==='2d'?'on':''}">Gambar 2D</button><button data-lm="3d" class="${LMODE==='3d'?'on':''}">Model 3D</button></div>
+ <div class="ty"><div id="l3w" ${LMODE==='3d'?'':'hidden'}>${orgViewerHTML()}</div><div id="lpic"></div><span class="chip" id="lct"></span><p class="q" id="lq"></p><div class="ans" id="lans" aria-hidden="true"></div>
  <input class="tin" id="lin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ketik nama Latin…" aria-label="Jawaban istilah Latin">
- <div class="row" style="justify-content:center;margin-top:12px"><button class="btn g" id="lh">Petunjuk</button><button class="btn" id="lok">Cek</button><button class="btn g" id="lsk">Lewati</button></div><div class="fb" id="lfb"></div></div>`;
- LQ={pool:shuf(LUNIQ),i:0,ok:0,combo:0,hint:0,done:false};
+ <div class="row" style="justify-content:center;margin-top:12px"><button class="btn g" id="lh">Petunjuk</button><button class="btn" id="lok">Cek</button><button class="btn g" id="lsk">Lewati</button></div><div class="fb" id="lfb"></div>${KBD()?kbdHTML():''}</div>`;
+ LQ={pool:shuf(LMODE==='3d'?LUNIQ.filter(x=>x.p&&(window.PLATE3D||{})[x.p]&&!/^(dermatom|nefron|reproduksi-wanita|konduksi)$/.test(x.p)):LUNIQ),i:0,ok:0,combo:0,hint:0,done:false};
  $('#lg').onchange=e=>{const g=e.target.value;LQ.pool=shuf(g==='Semua'?LUNIQ:LUNIQ.filter(x=>x.g===g));LQ.i=0;lnext(true)};
  $('#lin').oninput=ldraw;$('#lin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();LQ.done?lnext():lcheck()}};
  $('#lok').onclick=()=>LQ.done?lnext():lcheck();
- $('#lsk').onclick=()=>{if(LQ.done)return lnext();LQ.combo=0;LQ.done=true;$('#lfb').innerHTML=`Jawabannya: <b>${cur().lat}</b>`;$('#lok').textContent='Lanjut';ldraw()};
+ $('#lsk').onclick=()=>{if(LQ.done)return lnext();LQ.combo=0;LQ.done=true;revAdd('l:'+cur().lat+'|'+cur().id);$('#lfb').innerHTML=`Jawabannya: <b>${cur().lat}</b>`;$('#lok').textContent='Lanjut';ldraw()};
  $('#lh').onclick=()=>{LQ.hint=Math.min(LQ.hint+1,cur().lat.length);ldraw()};
+ if(KBD()){const i=$('#lin');i.setAttribute('inputmode','none');kbdWire(i,()=>LQ.done?lnext():lcheck(),()=>$('#lh').click())}
+ $$('[data-lm]').forEach(b=>b.onclick=()=>{if(LMODE===b.dataset.lm)return;LMODE=b.dataset.lm;if(OV){OV.dispose();OV=null}latin()});
  lnext(true);
 }
 const cur=()=>LQ.pool[LQ.i%LQ.pool.length];
+async function l3show(x){
+ const tok=LQ.i;const cf=x.p&&(window.PLATE3D||{})[x.p];const fn=x.p&&await pinRe(x.lat);
+ if(tok!==LQ.i)return;
+ if(!cf||!fn){$('#lpic').innerHTML=(x.p?crop(x.p,x.i,230):'')+'<p class="mut sm" style="text-align:center">Istilah ini belum ada di model 3D, ditampilkan gambar 2D.</p>';return}
+ if(!OV||OV._cur!==cf[0])await mountOrg(cf[0]);
+ if(tok!==LQ.i||!OV)return;
+ const o=$('#o3i');o&&(o.hidden=true);
+ if(!OV.pickSet(fn,'?'))$('#lpic').innerHTML=crop(x.p,x.i,230);
+}
 function lnext(first){
- if(!first)LQ.i++;LQ.hint=0;LQ.done=false;const x=cur();
- $('#lpic').innerHTML=x.p?crop(x.p,x.i,230):'';
+ if(!first)LQ.i++;LQ.hint=0;LQ.done=false;LQ.miss=0;const x=cur();
+ if(LMODE==='3d'){l3show(x);$('#lpic').innerHTML=''}else $('#lpic').innerHTML=x.p?crop(x.p,x.i,230):'';
  $('#lq').textContent=x.id;$('#lct').textContent=x.g+(x.p?' · '+P[x.p].t:'');
  const i=$('#lin');i.value='';i.className='tin';$('#lfb').textContent='';$('#lok').textContent='Cek';ldraw();i.focus({preventScroll:true});
 }
@@ -323,7 +345,7 @@ function ldraw(){
 function lcheck(){
  const i=$('#lin'),x=cur();
  if(i.value.trim()&&(norm(i.value)===norm(x.lat)||expd(i.value)===expd(x.lat))){LQ.ok++;LQ.combo++;S.lat++;LQ.done=true;i.className='tin ok';const g=LQ.hint?4:8+Math.min(LQ.combo,5);addXp(g,'+'+g+' XP');$('#lfb').innerHTML=`<b style="color:var(--ok)">Benar!</b> ${x.lat} = ${x.id}`;$('#lok').textContent='Lanjut';ldraw()}
- else{i.className='tin';void i.offsetWidth;i.className='tin no';LQ.combo=0;$('#lfb').textContent='Belum tepat. Huruf merah menunjukkan yang salah, atau pakai Petunjuk.'}
+ else{i.className='tin';void i.offsetWidth;i.className='tin no';if(!LQ.miss){LQ.miss=1;revAdd('l:'+x.lat+'|'+x.id)}LQ.combo=0;$('#lfb').textContent='Belum tepat. Huruf merah menunjukkan yang salah, atau pakai Petunjuk.'}
  $('#lsc').textContent='Benar '+LQ.ok+' · Combo '+LQ.combo;
 }
 
@@ -357,7 +379,7 @@ function qdraw(){
  $$('.op').forEach(btn=>btn.onclick=()=>{
   if(done)return;done=true;const ok=btn.dataset.o===it.a;
   $$('.op').forEach(x=>{if(x.dataset.o===it.a)x.classList.add('ok');else if(x===btn)x.classList.add('no')});
-  if(QS.k==='t'){S.qn++;if(ok){S.qok++;QS.ok++;addXp(10,'+10 XP')}else save()}else{S.iq++;if(ok){S.iok++;QS.ok++;addXp(5,'+5 XP')}else save()}
+  if(QS.k==='t'){S.qn++;if(ok){S.qok++;QS.ok++;addXp(10,'+10 XP')}else{revAdd('q:'+KUIS.findIndex(q=>q[1]===it.q))}}else{S.iq++;if(ok){S.iok++;QS.ok++;addXp(5,'+5 XP')}else revAdd('g:'+it.p+'|'+it.i)}
   const ex=QS.k==='t'?it.e:(()=>{const q=P[it.p].pins[it.i];return `${q[3]}. ${q[4]==='—'?'':q[4]}`})();
   $('#qx').innerHTML=`<div class="ex"><b>${ok?'Tepat.':'Kurang tepat.'}</b> ${QS.k==='g'?'<b>'+it.a+'</b> — ':''}${ex}</div><button class="btn" id="qn" style="margin-top:12px">${QS.i+1<n?'Soal berikutnya':'Lihat skor'}</button>`;
   $('#qn').onclick=()=>{QS.i++;qdraw();scrollTo(0,0)};
@@ -416,7 +438,7 @@ const hit3=(x,v)=>x[0].toLowerCase().includes(v)||(LAT[base3(x[0])]||'').toLower
 const trG=g=>{let x=g;for(const[a,b]of TRW)x=x.replace(a,b);return x};
 async function model(){
  if(Q3)Q3.active=false;const pre=PRE3D||['skeletal'];PRE3D=null;const psel=PSEL;PSEL=null;const pcut=PCUT;PCUT=null;const plm=PLM;PLM=null;const pog=POG;POG=null;
- V.innerHTML=`<div class="m3h"><div><h1 style="margin:0">Anatomi 3D</h1><p class="mut sm" style="margin:2px 0 0">2.300+ struktur · 750+ penanda · <button class="qchip" id="qb3" title="Ganti kualitas model">${Q3D()==='hd'?'HD':'Ringan'}</button></p></div><div class="row" style="gap:6px;flex:none"><button class="btn g" data-go="organ">Organ</button><button class="btn" id="q3b">Uji 3D</button></div></div>
+ V.innerHTML=`<div class="m3page"><div class="m3h"><div><h1 style="margin:0">Anatomi 3D</h1><p class="mut sm" style="margin:2px 0 0">2.300+ struktur · 750+ penanda · <button class="qchip" id="qb3" title="Ganti kualitas model">${Q3D()==='hd'?'HD':'Ringan'}</button></p></div><div class="row" style="gap:6px;flex:none"><button class="btn g" data-go="organ">Organ</button><button class="btn" id="q3b">Uji 3D</button></div></div>
  <div class="syschips" role="group" aria-label="Sistem tubuh">${SYSN.map(k=>`<button class="sc3" data-sy="${k}"><i style="background:${SYST[k][1]}"></i>${SYST[k][0]}</button>`).join('')}</div>
  <div class="sr3"><input class="srch" id="s3" type="search" placeholder="Cari: foramen ovale, N. vagus, valva…" aria-label="Cari struktur 3D" autocomplete="off"><div class="dd" id="dd3" hidden></div></div>
  <div class="v3w" id="v3"><div class="prog" id="pg">Memuat model 3D…</div>
@@ -424,20 +446,22 @@ async function model(){
  <div class="v3o" style="right:10px;top:10px;flex-direction:column"><button id="rs3" aria-label="Kamera awal">⟲</button><button id="gh3" title="Transparankan selain yang dipilih">Hantu</button><button id="sa3" title="Tampilkan lagi yang disembunyikan">Semua</button><button id="lm3b" title="Tampilkan titik penanda: foramen, prosesus, fisura">Penanda</button></div>
  <div class="hint3" id="h3t">👆 Ketuk struktur untuk melihat namanya</div>
  <div class="sh3" id="i3" hidden></div></div>
+ <div class="exp3 card"><span>Sebar</span><input type="range" id="ex3" min="0" max="100" value="0" aria-label="Sebar struktur"><span class="mut sm" id="ex3v">0%</span></div>
  <div class="cut3"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b>Potongan</b><span class="mut sm" id="cutn">Tubuh utuh</span></div>
  <div class="seg" id="cuts"><button data-ct="" class="on">Utuh</button><button data-ct="sag">Sagital</button><button data-ct="kor">Koronal</button><button data-ct="trans">Transversal</button></div>
  <div id="cutc" hidden><input type="range" id="cutr" min="0" max="1000" value="500" aria-label="Posisi potongan"><div class="lv3" id="cutl"></div>
  <div class="row" style="margin-top:8px"><button class="btn g" id="cutf">Balik sisi</button><button class="btn g" id="cuta">Hadapkan ke bidang</button></div></div></div>
  <details class="card hlp3"><summary>Cara pakai</summary><ul class="sm"><li>Seret untuk memutar, cubit atau scroll untuk zoom.</li><li>Ketuk struktur: nama Latin langsung muncul. Ketuk labelnya untuk deskripsi.</li><li><b>Hantu</b> membuat struktur lain transparan, <b>Isolasi</b> hanya menampilkan yang dipilih, <b>Semua</b> mengembalikan yang disembunyikan.</li><li>Fasia dan peritoneum disembunyikan sejak awal agar organ di bawahnya terlihat.</li><li><b>Penanda</b> menampilkan titik kuning untuk foramen, kanal, prosesus, fossa, fisura, dan bagian kecil organ. Ketuk titiknya; untuk foramen langsung tampil struktur yang melewatinya.</li><li>Nama Latin disusun dari nama Inggris model mengikuti pola Terminologia Anatomica; nama Inggris aslinya selalu ditampilkan untuk dicocokkan.</li></ul></details>
- <p class="credit">Model: Z-Anatomy (CC BY-SA 4.0) berbasis BodyParts3D, DBCLS (CC BY-SA 2.1 JP), disederhanakan untuk HP. Deskripsi struktur: Wikipedia (CC BY-SA). Model anatomi pria.</p>`;
+ <p class="credit">Model: Z-Anatomy (CC BY-SA 4.0) berbasis BodyParts3D, DBCLS (CC BY-SA 2.1 JP), disederhanakan untuk HP. Deskripsi struktur: Wikipedia (CC BY-SA). Model anatomi pria.</p></div>`;
  await lat3();if(!document.getElementById('v3'))return;
  let mod;try{mod=await import('./viewer3d.js')}catch(e){$('#pg').textContent='Gagal memuat mesin 3D. Periksa koneksi lalu muat ulang.';return}
  if(!document.getElementById('v3'))return;
  VW=mod.createViewer($('#v3'),{quality:Q3D(),onFallback:()=>{toast('Model HD gagal dimuat, memakai mode Ringan');const b=$('#qb3');b&&(b.textContent='Ringan')},onSelect:sel3,label:i=>i.lm?lmN(i.name):nmL(i.name),onTag:()=>{const d=$('#ds3');if(d){d.hidden=false;$('#i3').classList.add('ex');const t=$('#dt3');t&&(t.textContent='Tutup deskripsi')}}});
  $('#qb3').onclick=()=>{const n=Q3D()==='hd'?'std':'hd';try{localStorage.setItem('anat-q3',n)}catch(e){};toast(n==='hd'?'Mode HD: detail tinggi (±28 MB total)':'Mode Ringan: hemat kuota & memori');VW&&VW.dispose();VW=null;model()};
+ $('#ex3').oninput=e=>{VW.setExplode(e.target.value/100);$('#ex3v').textContent=e.target.value+'%'};
  cutUI();lm3().then(L=>VW&&VW.setLandmarks(L));
  $('#lm3b').onclick=e=>{VW.showLM(!VW.lmOn);e.target.classList.toggle('on',VW.lmOn);toast(VW.lmOn?'Penanda aktif: ketuk titik kuning':'Penanda disembunyikan')};
- const loadS=window._loadS=async k=>{const b=$(`[data-sy="${k}"]`);b.classList.add('on');$('#pg').style.display='grid';$('#pg').textContent='Memuat '+SYST[k][0]+'…';try{await VW.load(k,p=>{$('#pg')&&($('#pg').textContent='Memuat '+SYST[k][0]+' '+Math.round(p*100)+'%')})}catch(e){toast('Gagal memuat '+SYST[k][0]);b.classList.remove('on')}$('#pg')&&($('#pg').style.display='none');const c=VW&&VW.cut;c&&VW.setCut(c.axis,c.t,c.flip,false)};
+ const loadS=window._loadS=async k=>{const b=$(`[data-sy="${k}"]`);b.classList.add('on');$('#pg').style.display='grid';$('#pg').textContent='Memuat '+SYST[k][0]+'…';try{await VW.load(k,p=>{$('#pg')&&($('#pg').textContent='Memuat '+SYST[k][0]+' '+Math.round(p*100)+'%')})}catch(e){toast('Gagal memuat '+SYST[k][0]);b.classList.remove('on')}$('#pg')&&($('#pg').style.display='none');VW&&VW.resetExplodeCentre();const c=VW&&VW.cut;c&&VW.setCut(c.axis,c.t,c.flip,false)};
  $$('[data-sy]').forEach(b=>b.onclick=()=>{if(!VW)return;const k=b.dataset.sy;if(VW.shown(k)){VW.hideSys(k);b.classList.remove('on')}else loadS(k)});
  $$('[data-vw]').forEach(b=>b.onclick=()=>VW.view(b.dataset.vw));
  $('#rs3').onclick=()=>VW.reset();$('#sa3').onclick=()=>{VW.showAll();$('#gh3').classList.remove('on')};
@@ -525,15 +549,211 @@ function cutUI(){
  $('#cutf').onclick=()=>{flip=!flip;apply(true)};$('#cuta').onclick=()=>apply(true);
 }
 /* ========== router ========== */
+/* ========== EKSTENSI: ulasan, pencapaian, progres, pengaturan, jalur, bedah, latin 3D ========== */
+const TGT=()=>S.tgt||60;
+const BOX=[1,2,4,7,15,30];
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
+const dnum=s=>{const a=(s||'0-0-0').split('-').map(Number);return a[0]*10000+a[1]*100+a[2]};
+function revAdd(k){S.rev=S.rev||{};if(!S.rev[k])S.rev[k]={b:0,d:today()};else{S.rev[k].b=0;S.rev[k].d=today()}save()}
+function revAns(k,ok){S.rev=S.rev||{};const r=S.rev[k]||{b:0};if(ok){if(r.b>=BOX.length-1){delete S.rev[k];S.mast=(S.mast||0)+1;save();return}r.b++;r.d=addDays(BOX[r.b])}else{r.b=0;r.d=today()}S.rev[k]=r;save()}
+const revDue=()=>Object.entries(S.rev||{}).filter(([k,r])=>dnum(r.d)<=dnum(today())).map(([k])=>k);
+window._revAdd=revAdd;
+
+/* ---------- Ulasan ---------- */
+let RS=null;
+function ulasan(){
+ const due=revDue(),all=Object.keys(S.rev||{}).length;
+ V.innerHTML=`<div class="pgh"><div><span class="eyebrow">Pengulangan berjarak</span><h1>Ulasan</h1><p class="mut">Soal yang salah, struktur yang terlewat, dan istilah Latin yang keliru masuk ke sini, lalu muncul lagi dengan jarak 1 → 2 → 4 → 7 → 15 → 30 hari sampai benar-benar hafal.</p></div></div>
+ <div class="stats3"><div class="card"><b>${due.length}</b><span class="mut sm">Jatuh tempo hari ini</span></div><div class="card"><b>${all}</b><span class="mut sm">Total kartu ulasan</span></div><div class="card"><b>${S.mast||0}</b><span class="mut sm">Sudah dikuasai</span></div></div>
+ ${due.length?`<button class="btn big" id="rgo">Mulai ulasan (${Math.min(due.length,20)} kartu)</button>`:`<div class="card empty"><h3>Tidak ada ulasan hari ini 🎉</h3><p class="mut">Kerjakan kuis, kuis gambar, atau latihan Latin. Jawaban yang salah otomatis dijadwalkan ulang di sini.</p><div class="row"><button class="btn" data-go="kuis">Bank soal</button><button class="btn g" data-go="latin">Latihan Latin</button></div></div>`}
+ ${all?`<h2 style="margin-top:26px">Jadwal kartu</h2><div class="card"><div class="boxes">${BOX.map((d,i)=>{const n=Object.values(S.rev).filter(r=>r.b===i).length;return `<div><b>${n}</b><span class="mut sm">Kotak ${i+1}<br>${d} hari</span></div>`}).join('')}</div></div>`:''}`;
+ const g=$('#rgo');if(g)g.onclick=()=>{RS={list:shuf(due).slice(0,20),i:0,ok:0};rdraw()};
+}
+function rdraw(){
+ const n=RS.list.length;
+ if(RS.i>=n){V.innerHTML=`<div class="qz"><span class="eyebrow">Ulasan selesai</span><h1>${RS.ok}/${n} benar</h1><p class="mut">Kartu yang benar dijadwalkan lebih jauh; yang salah kembali besok.</p><div class="row"><button class="btn" data-go="ulasan">Kembali ke Ulasan</button><button class="btn g" data-go="beranda">Beranda</button></div></div>`;return}
+ const k=RS.list[RS.i],[t,...rest]=k.split(':'),key=rest.join(':');
+ const head=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="btn g" data-go="ulasan">← Keluar</button><span class="chip">Kartu ${RS.i+1}/${n} · Benar ${RS.ok}</span></div><div class="bar" style="margin-bottom:16px"><i style="width:${RS.i/n*100}%"></i></div>`;
+ const fin=(ok,msg)=>{revAns(k,ok);if(ok){RS.ok++;addXp(6,'+6 XP')}$('#rx').innerHTML=`<div class="ex"><b>${ok?'Tepat.':'Kurang tepat.'}</b> ${msg}</div><button class="btn" id="rn" style="margin-top:12px">${RS.i+1<n?'Kartu berikutnya':'Selesai'}</button>`;$('#rn').onclick=()=>{RS.i++;rdraw();scrollTo(0,0)}};
+ if(t==='q'){const q=KUIS[+key];if(!q){RS.i++;return rdraw()}const o=shuf(q[2]);
+  V.innerHTML=`<div class="qz">${head}<span class="chip">Bank soal</span><h2 style="margin-top:12px">${q[1]}</h2><div class="qopt">${o.map(x=>`<button class="op" data-o="${escA(x)}">${x}</button>`).join('')}</div><div id="rx"></div></div>`;
+  let d=false;$$('.op').forEach(b=>b.onclick=()=>{if(d)return;d=true;const ok=b.dataset.o===q[2][0];$$('.op').forEach(x=>{if(x.dataset.o===q[2][0])x.classList.add('ok');else if(x===b)x.classList.add('no')});fin(ok,q[3])})}
+ else if(t==='g'){const [pid,i]=key.split('|');const p=P[pid];if(!p){RS.i++;return rdraw()}const a=p.pins[+i][2],o=opts(pid,+i);
+  V.innerHTML=`<div class="qz">${head}${crop(pid,+i,260)}<span class="chip">${p.t}</span><h2 style="margin-top:12px">Struktur yang ditandai adalah…</h2><div class="qopt">${o.map(x=>`<button class="op" data-o="${escA(x)}">${x}</button>`).join('')}</div><div id="rx"></div></div>`;
+  let d=false;$$('.op').forEach(b=>b.onclick=()=>{if(d)return;d=true;const ok=b.dataset.o===a;$$('.op').forEach(x=>{if(x.dataset.o===a)x.classList.add('ok');else if(x===b)x.classList.add('no')});fin(ok,`<b>${a}</b> — ${p.pins[+i][3]}`)})}
+ else{const [lat,id]=key.split('|');
+  V.innerHTML=`<div class="qz">${head}<span class="chip">Istilah Latin</span><h2 style="margin-top:12px">${escA(id)}</h2><p class="mut">Ketik nama Latinnya.</p><input class="tin" id="rin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ketik nama Latin…"><div class="row" style="margin-top:10px"><button class="btn" id="rok">Cek</button></div><div id="rx"></div></div>`;
+  const ck=()=>{const v=$('#rin').value;if(!v.trim())return;const ok=norm(v)===norm(lat)||expd(v)===expd(lat);$('#rok').disabled=true;fin(ok,`Jawabannya <b>${escA(lat)}</b>.`)};
+  $('#rok').onclick=ck;$('#rin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ck()}};$('#rin').focus()}
+}
+
+/* ---------- Pencapaian & progres ---------- */
+const BADGES=[
+['🦴','Kenalan pertama','Ketuk 1 struktur di model 3D',()=>(S.s3||[]).length>=1],
+['🔎','Pengamat','Kenali 50 struktur 3D',()=>(S.s3||[]).length>=50],
+['🧭','Penjelajah','Kenali 250 struktur 3D',()=>(S.s3||[]).length>=250],
+['🏛️','Ahli anatomi','Kenali 1.000 struktur 3D',()=>(S.s3||[]).length>=1000],
+['📖','Pembaca','Selesaikan 1 bab',()=>S.read.length>=1],
+['📚','Kutu buku','Selesaikan 10 bab',()=>S.read.length>=10],
+['🎓','Tamat teori','Selesaikan semua bab',()=>S.read.length>=MATERI.length],
+['🔥','Mulai panas','Streak 3 hari',()=>S.streak>=3],
+['⚡','Seminggu penuh','Streak 7 hari',()=>S.streak>=7],
+['🌋','Tak terbendung','Streak 30 hari',()=>S.streak>=30],
+['✍️','Lidah Latin','50 istilah Latin benar',()=>S.lat>=50],
+['🏺','Fasih Latin','300 istilah Latin benar',()=>S.lat>=300],
+['🎯','Penembak jitu','Akurasi kuis ≥ 80% (min. 30 soal)',()=>(S.qn+S.iq)>=30&&(S.qok+S.iok)/(S.qn+S.iq)>=.8],
+['🗂️','Rajin mengulang','Kuasai 25 kartu ulasan',()=>(S.mast||0)>=25],
+['🔪','Ahli bedah muda','Selesaikan 1 simulasi bedah',()=>(S.op||[]).length>=1],
+['🩺','Ahli bedah','Selesaikan semua simulasi bedah',()=>(S.op||[]).length>=5],
+['🗺️','Kartografer','Lihat semua struktur di 1 plate atlas',()=>ATLAS.some(p=>(S.seen[p.id]||[]).length>=p.pins.length)],
+['⭐','Level 10','Capai level 10',()=>Math.floor(S.xp/LV)+1>=10]];
+async function capai(){
+ const got=BADGES.filter(b=>b[3]()).length;const I=await idx3();
+ const bySys={};SYSN.forEach(k=>bySys[k]=[0,0]);const seen=new Set(S.s3||[]);const done=new Set();
+ I.forEach(x=>{const b=base3(x[0]);if(done.has(b+'|'+x[1]))return;done.add(b+'|'+x[1]);const k=SYSN[x[1]];bySys[k][1]++;if(seen.has(b))bySys[k][0]++});
+ const acc=S.qn+S.iq?Math.round((S.qok+S.iok)/(S.qn+S.iq)*100):0;
+ V.innerHTML=`<div class="pgh"><div><span class="eyebrow">Progres & pencapaian</span><h1>Perjalananmu</h1><p class="mut">Level ${Math.floor(S.xp/LV)+1} · ${S.xp} XP · ${got}/${BADGES.length} lencana</p></div></div>
+ <div class="stats3"><div class="card"><b>${(S.s3||[]).length}</b><span class="mut sm">Struktur 3D dikenali</span></div><div class="card"><b>${S.read.length}/${MATERI.length}</b><span class="mut sm">Bab selesai</span></div><div class="card"><b>${seenN()}/${TOTAL}</b><span class="mut sm">Pin atlas dilihat</span></div><div class="card"><b>${acc}%</b><span class="mut sm">Akurasi kuis (${S.qn+S.iq} soal)</span></div><div class="card"><b>${S.lat}</b><span class="mut sm">Istilah Latin benar</span></div><div class="card"><b>${S.streak}</b><span class="mut sm">Hari beruntun</span></div></div>
+ <h2 style="margin-top:24px">Penguasaan per sistem (3D)</h2>
+ <div class="card">${SYSN.map(k=>{const [a,t]=bySys[k];const pc=t?Math.round(a/t*100):0;return `<div class="sysb"><span><i style="background:${SYST[k][1]}"></i>${SYST[k][0]}</span><div class="bar"><i style="width:${pc}%;background:${SYST[k][1]}"></i></div><span class="mut sm">${a}/${t}</span></div>`}).join('')}</div>
+ <h2 style="margin-top:24px">Lencana</h2>
+ <div class="badges">${BADGES.map(b=>{const ok=b[3]();return `<div class="bdg ${ok?'on':''}"><span>${b[0]}</span><b>${b[1]}</b><small class="mut">${b[2]}</small></div>`}).join('')}</div>`;
+}
+
+/* ---------- Pengaturan ---------- */
+function atur(){
+ const th=S.theme||'dark';
+ V.innerHTML=`<div class="pgh"><div><span class="eyebrow">Pengaturan</span><h1>Pengaturan</h1></div></div>
+ <div class="card setl">
+  <div class="setr"><div><b>Tema</b><br><span class="mut sm">Tampilan aplikasi</span></div><div class="seg">${[['dark','Gelap'],['light','Terang'],['auto','Ikuti sistem']].map(([v,t])=>`<button data-th="${v}" class="${th===v?'on':''}">${t}</button>`).join('')}</div></div>
+  <div class="setr"><div><b>Kualitas model 3D</b><br><span class="mut sm">HD ±6 juta segitiga (±28 MB total) · Ringan ±1 juta</span></div><div class="seg">${[['hd','HD'],['std','Ringan']].map(([v,t])=>`<button data-q="${v}" class="${Q3D()===v?'on':''}">${t}</button>`).join('')}</div></div>
+  <div class="setr"><div><b>Target harian</b><br><span class="mut sm">XP per hari untuk cincin target</span></div><div class="seg">${[30,60,100,150].map(v=>`<button data-tg="${v}" class="${TGT()===v?'on':''}">${v}</button>`).join('')}</div></div>
+  <div class="setr"><div><b>Keyboard layar Latin</b><br><span class="mut sm">Pakai keyboard di layar saat latihan Latin (bagus untuk tablet)</span></div><div class="seg">${[['1','Aktif'],['0','Mati']].map(([v,t])=>`<button data-kb="${v}" class="${(S.kbd??(matchMedia('(pointer:coarse)').matches?'1':'0'))===v?'on':''}">${t}</button>`).join('')}</div></div>
+  <div class="setr"><div><b>Reset progres</b><br><span class="mut sm">Hapus XP, streak, bab selesai, kartu ulasan di perangkat ini</span></div><button class="btn o" id="rst">Reset</button></div>
+ </div>
+ <details class="card" style="margin-top:16px"><summary style="font-weight:700;cursor:pointer">Sumber & lisensi</summary><ul class="sm"><li>Model 3D: Z-Anatomy (CC BY-SA 4.0), berbasis BodyParts3D © The Database Center for Life Science (CC BY-SA 2.1 JP).</li><li>Deskripsi struktur bahasa Inggris: Wikipedia (CC BY-SA).</li><li>Galeri: OpenStax Anatomy & Physiology 2e (CC BY-NC-SA 4.0), nonkomersial.</li>${Object.values(SRC).map(s=>`<li>${s}</li>`).join('')}</ul></details>`;
+ $$('[data-th]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.th;save();applyTheme();atur()});
+ $$('#view [data-q]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('anat-q3',b.dataset.q)}catch(e){}atur()});
+ $$('[data-tg]').forEach(b=>b.onclick=()=>{S.tgt=+b.dataset.tg;save();atur()});
+ $$('#view [data-kb]').forEach(b=>b.onclick=()=>{S.kbd=b.dataset.kb;save();atur()});
+ $('#rst').onclick=()=>{if(confirm('Hapus semua progres di perangkat ini? Tindakan ini tidak bisa dibatalkan.')){const th=S.theme;S={xp:0,day:'',streak:0,dday:'',dx:0,seen:{},read:[],lat:0,qn:0,qok:0,iq:0,iok:0,last:null,v3:1,theme:th};save();hud();toast('Progres direset');atur()}};
+}
+function applyTheme(){const t=S.theme||'dark';if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t}
+
+/* ---------- Jalur belajar ---------- */
+const JALUR=[['Dasar','Mulai dari bahasa anatomi',['term']],['Muskuloskeletal','Tulang, sendi, otot',['axial','apend','artro','otot1','otot2','d-tengkorak']],['Sistem saraf','Pusat, tepi, otonom',['jsaraf','ssp','d-otak','kranial','spinal','otonom']],['Kardiovaskular & limfatik','Jantung, pembuluh, limfe',['jantung','d-jantung','vaskular','d-pembuluh','limfe']],['Respirasi','Saluran napas & paru',['respi','d-paru']],['Pencernaan','Saluran cerna & kelenjar',['cerna']],['Urogenital','Kemih & reproduksi',['urin','repro','janin']],['Endokrin, indera & kulit','Kelenjar, mata, telinga, kulit',['endo','indera','integ']],['Anatomi regional','Dari kepala sampai kaki',['reg-kepala','reg-thorax','reg-abdomen','reg-atas','reg-bawah']]];
+function jalur(){
+ let k=0,nextSet=false;
+ const sec=JALUR.map(([t,s,ids])=>{const items=ids.map(id=>{const i=MATERI.findIndex(b=>b.id===id);if(i<0)return '';k++;const b=MATERI[i],done=S.read.includes(i);let st=done?'done':'';if(!done&&!nextSet){st='next';nextSet=true}const n3=ORG3D.filter(o=>o[6].includes(b.id)).length;
+  return `<button class="jl ${st}" data-go="bab-${i+1}"><span class="jn">${done?'✓':k}</span><span class="jt"><b>${b.t}</b><small class="mut">${b.s}</small>${n3?`<small class="j3">◆ ${n3} model 3D</small>`:''}</span>${st==='next'?'<span class="chip acc">Berikutnya</span>':''}</button>`}).join('');
+  const dn=ids.filter(id=>S.read.includes(MATERI.findIndex(b=>b.id===id))).length;
+  return `<section class="jsec"><div class="jh"><div><h2>${t}</h2><span class="mut sm">${s}</span></div><span class="chip">${dn}/${ids.length}</span></div>${items}</section>`}).join('');
+ V.innerHTML=`<div class="pgh"><div><span class="eyebrow">Jalur belajar</span><h1>Urutan belajar yang disarankan</h1><p class="mut">Ikuti dari atas ke bawah. Setiap bab punya model 3D, mindmap, tabel, poin klinis, dan kuis. Tandai bab selesai di akhir bab untuk membuka langkah berikutnya.</p></div></div>${sec}`;
+}
+
+/* ---------- Simulasi bedah (diseksi) ---------- */
+const OPS=[
+['toraks','Toraks: sternotomi & mediastinum','Dari dinding dada sampai jantung dan mediastinum posterior',['muscular','skeletal','visceral','cardio','nervous'],[
+ ['Otot dinding dada','(Pectoralis|Serratus anterior|Subclavius|Deltoid|Platysma|Rectus abdominis|External abdominal oblique)','Insisi kulit, lalu angkat m. pectoralis major & minor serta m. serratus anterior.'],
+ ['Otot interkostal','(Intercostal|intercostal|Transversus thoracis|Subcostal|Levatores costarum)','Pisahkan otot interkostal eksterna, interna, dan intima di sela iga.'],
+ ['Sternum, iga & klavikula','(rib(\\||$)| rib\\b|Sternum|Costal cartilage|Clavicle)','Sternotomi mediana: belah sternum dan buka sangkar iga.'],
+ ['Paru & pleura','(Pleura|lobe of (right|left) lung)','Singkirkan paru kanan dan kiri dari rongga pleura.'],
+ ['Timus, jantung & pembuluh besar','(thymus|Thymus|\\batrium\\b|ventricle|leaflet|papillary|coronary|cardiac vein|Ascending aorta|Aortic arch|Pulmonary trunk|pulmonary artery|pulmonary vein|Superior vena cava|brachiocephalic vein|Brachiocephalic trunk|common carotid|subclavian artery|Coronary sinus|Root of)','Buka perikardium (tidak dimodelkan), identifikasi ruang jantung, koroner, dan pembuluh besar, lalu angkat jantung.'],
+ ['Mediastinum posterior & diafragma','(Oesophagus|Thoracic aorta|Azygos|azygos|Trachea|bronchus|Diaphragm|Vagus|Phrenic|phrenic|Posterior intercostal|Sympathetic trunk|Thoracic duct|Vertebra T)','Telusuri esofagus, aorta torakal, v. azygos, trakea, n. vagus & n. phrenicus sampai diafragma.']]],
+['abdomen','Abdomen: laparotomi','Dinding perut, peritoneum, saluran cerna, organ padat, retroperitoneum',['muscular','visceral','cardio','skeletal','lymph'],[
+ ['Dinding perut anterior','(Rectus abdominis|abdominal oblique|Transversus abdominis|Pyramidalis|rectus sheath|Linea alba)','Insisi linea mediana; sisihkan m. rectus, oblikus eksterna, interna, dan transversus.'],
+ ['Omentum & peritoneum','(omentum|Omentum|Mesocolon|Peritone|Mesentery)','Angkat omentum mayus dan buka kavum peritoneum.'],
+ ['Usus besar & usus halus','(colon|Colon|Caecum|appendix|Meso-appendix|taenia|Jejunum|Ileum|Rectum)','Eksteriorisasi usus: identifikasi sekum, apendiks, kolon, jejunum.'],
+ ['Lambung & duodenum','(^Stomach|Duodenum|Oesophagus)','Telusuri lambung dari kardia sampai pilorus dan duodenum berbentuk C.'],
+ ['Hati, empedu, pankreas & limpa','(^Liver|Gallbladder|Bile duct|hepatic duct|Cystic duct|Pancrea|Spleen)','Retraksi hati: temukan kandung empedu & segitiga Calot; pankreas dan limpa di belakang lambung.'],
+ ['Retroperitoneum','(Kidney|Renal pelvis|Ureter|Suprarenal|Abdominal aorta|Inferior vena cava|renal artery|renal vein|Coeliac|mesenteric artery|common iliac|Psoas|Quadratus lumborum|Lumbar arteries)','Buka retroperitoneum: ginjal, adrenal, ureter, aorta abdominalis dan cabangnya, v. cava inferior.']]],
+['kepala','Kepala: kraniotomi','Otot wajah, kelenjar, tengkorak, meninges, otak',['muscular','visceral','skeletal','nervous','cardio'],[
+ ['Otot wajah & kulit kepala','(Facial muscles|Epicranius|Occipitofrontalis|Frontalis|Orbicularis|Zygomaticus|Buccinator|Mentalis|Nasalis|Procerus|Risorius|Depressor|Levator labii|Platysma|Temporoparietalis|Auricular muscle)','Refleksikan flap kulit kepala dan otot mimik.'],
+ ['Otot pengunyah & kelenjar ludah','(Masseter|Temporalis|pterygoid muscle|Parotid|Submandibular gland|Sublingual)','Angkat m. masseter, m. temporalis, dan kelenjar parotis (perhatikan N. VII di dalamnya).'],
+ ['Tengkorak','(Bones of cranium|Cranium|Mandible|Maxilla|Hyoid|Extracranial bones of head|teeth|Incisor|Canine|Premolar|Molar)','Kraniotomi: angkat kalvaria dan tulang wajah.'],
+ ['Duramater & sinus vena','(Dura|Falx|Tentorium|Dural venous sinuses|sagittal sinus|Transverse sinus|Sigmoid sinus|Straight sinus|petrosal sinus|Cavernous sinus|Confluence)','Buka duramater; perhatikan falx cerebri, tentorium, dan sinus duramater.'],
+ ['Hemisfer serebri','(Telencephalon|Frontal lobe|Parietal lobe|Temporal lobe|Occipital lobe|Limbic lobe|Insula|Interlobar sulci|Commissural|Projection fibres|Corpus callosum)','Angkat hemisfer lapis demi lapis untuk melihat ventrikel dan inti dalam.'],
+ ['Inti dalam, batang otak & saraf kranial','(Diencephalon|Thalamus|Hypothalamus|Caudate|Putamen|Globus pallidus|Brainstem|Midbrain|Pons|Medulla oblongata|Cerebellum|cerebell|Cranial nerves|nerve \\((I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII)\\)|ventricle|Optic chiasm)','Identifikasi talamus, ganglia basalis, batang otak, serebelum, dan 12 saraf kranial.']]],
+['leher','Leher: diseksi segitiga leher','Otot superfisial, selubung karotis, tiroid, laring',['muscular','visceral','cardio','nervous','skeletal'],[
+ ['Platysma & sternokleidomastoid','(Platysma|Sternocleidomastoid|Trapezius)','Refleksikan platysma, lalu m. sternocleidomastoideus.'],
+ ['Otot infrahioid & suprahioid','(Infrahyoid|Suprahyoid|Sternohyoid|Sternothyroid|Thyrohyoid|Omohyoid|Digastric|Stylohyoid|Mylohyoid|Geniohyoid)','Angkat otot strap (infrahioid) yang menutupi tiroid.'],
+ ['Tiroid & paratiroid','(Thyroid gland|parathyroid)','Identifikasi lobus tiroid, isthmus, dan kelenjar paratiroid di belakangnya.'],
+ ['Selubung karotis','(common carotid|Common carotid|Internal carotid|External carotid|internal jugular|Internal jugular|Vagus nerve|Ansa cervicalis|superior thyroid|Facial artery|Lingual artery)','Buka selubung karotis: a. carotis communis, v. jugularis interna, n. vagus.'],
+ ['Laring, faring & trakea','(Thyroid cartilage|Cricoid|Arytenoid|Epiglottis|Laryngeal|pharynx|Pharynx|constrictor|Trachea|Oesophagus|Hyoid)','Telusuri laring, faring, trakea, dan esofagus servikal.'],
+ ['Skalenus & pleksus brakialis','(Scalene|scalene|Brachial plexus|brachial plexus|subclavian artery|Vertebra C|Phrenic nerve|Longus colli|Longus capitis)','Di dasar leher: m. scalenus, radiks pleksus brakialis, a. subclavia, n. phrenicus.']]],
+['tungkai','Tungkai bawah: paha & betis','Otot superfisial, otot dalam, pembuluh & saraf, tulang',['muscular','cardio','nervous','skeletal'],[
+ ['Otot superfisial paha & bokong','(Sartorius|Rectus femoris|Vastus lateralis|Vastus medialis|Gracilis|Tensor fasciae latae|Gluteus maximus|Biceps femoris|Semitendinosus|Adductor longus|Iliotibial)','Angkat m. gluteus maximus, sartorius, kuadrisep superfisial, dan hamstring.'],
+ ['Otot dalam paha & panggul','(Vastus intermedius|Adductor (brevis|magnus)|Semimembranosus|Gluteus (medius|minimus)|Piriformis|Gemellus|Obturator (internus|externus)|Quadratus femoris|Pectineus|Iliopsoas|Iliacus|Psoas major)','Lapisan dalam: gluteus medius/minimus, rotator eksternal, adduktor magnus, iliopsoas.'],
+ ['Otot tungkai bawah','(Gastrocnemius|Soleus|Plantaris|Popliteus|Tibialis (anterior|posterior)|Fibularis|Extensor digitorum longus|Extensor hallucis longus|Flexor digitorum longus|Flexor hallucis longus|Calcaneal tendon)','Kompartemen anterior, lateral, dan posterior tungkai.'],
+ ['Pembuluh & saraf tungkai','(Femoral artery|Femoral vein|Deep femoral|Popliteal artery|Popliteal vein|tibial artery|Fibular artery|Dorsalis pedis|saphenous vein|Femoral nerve|Sciatic|Tibial nerve|fibular nerve|Saphenous nerve|Obturator nerve|Sural nerve|gluteal (artery|nerve)|circumflex femoral|External iliac)','Telusuri a./v. femoralis, a. poplitea, n. ischiadicus dan percabangannya.'],
+ ['Tulang tungkai','(Hip bone|Femur|Patella|Tibia|Fibula|Talus|Calcaneus|Navicular bone|Cuboid bone|cuneiform bone|Metatarsal|phalanx of .*of foot)','Sisa rangka: os coxae, femur, patela, tibia, fibula, tulang kaki.']]]];
+let OP=null;
+function bedah(){
+ V.innerHTML=`<div class="pgh"><div><span class="eyebrow">Simulasi pembedahan</span><h1>Diseksi 3D lapis demi lapis</h1><p class="mut">Pilih area, lalu gunakan <b>Pisau</b> untuk mengangkat struktur satu per satu, atau angkat satu lapisan sekaligus mengikuti langkah diseksi. Seperti ruang diseksi kadaver, tetapi bisa diulang.</p></div></div>
+ <div class="opgrid">${OPS.map(o=>`<button class="opc ${(S.op||[]).includes(o[0])?'done':''}" data-op="${o[0]}"><b>${o[1]}</b><small class="mut">${o[2]}</small><small class="j3">${o[4].length} langkah${(S.op||[]).includes(o[0])?' · ✓ selesai':''}</small></button>`).join('')}</div>
+ <div id="opw" hidden>
+  <div class="bgrid">
+   <div class="bv">${orgViewerHTML()}<div class="row tools3"><div class="seg" id="tool"><button data-tl="lihat" class="on">🔍 Pinset (lihat)</button><button data-tl="pisau">🔪 Pisau (angkat)</button></div><button class="btn g" id="opu">↶ Urungkan</button><button class="btn g" id="opr">Ulangi dari awal</button></div>
+</div>
+   <aside class="bs"><div class="card"><div class="row" style="justify-content:space-between"><h3 id="opt" style="margin:0"></h3><span class="chip" id="opc"></span></div><div class="bar" style="margin:10px 0"><i id="opb" style="width:0"></i></div><ol class="steps" id="ops"></ol></div></aside>
+  </div>
+ </div>`;
+ $$('[data-op]').forEach(b=>b.onclick=()=>startOp(b.dataset.op));
+}
+async function startOp(id){
+ const o=OPS.find(x=>x[0]===id);if(!o)return;
+ $$('[data-op]').forEach(b=>b.classList.toggle('on',b.dataset.op===id));$('#opw').hidden=false;
+ OP={id,o,res:o[4].map(l=>new RegExp(l[1])),stack:[],tool:'lihat'};
+ const all=new RegExp(o[4].map(l=>l[1]).join('|'));
+ $('#opt').textContent=o[1];
+ const box=$('#o3v'),pg=$('#o3pg');box.hidden=false;pg.style.display='';pg.textContent='Menyiapkan meja operasi…';
+ $('#o3i').innerHTML=`<p class="mut sm" style="margin:0">Mode <b>Pinset</b>: ketuk struktur untuk melihat namanya. Mode <b>Pisau</b>: ketuk struktur untuk mengangkatnya.</p><div id="o3s"></div>`;
+ setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),60);
+ await lat3();
+ if(!OV){let mod;try{mod=await import('./viewer3d.js')}catch(e){pg.textContent='3D tidak dapat dimuat.';return}
+  if(!$('#o3v'))return;
+  OV=mod.createViewer($('#o3v'),{quality:Q3D(),label:i=>nmL(i.name),onSelect:(inf,user)=>{
+   if(OP&&OP.tool==='pisau'&&inf&&!inf.lm&&user){const nm=inf.name;OV.setVis(n=>n===nm,false);OP.stack.push([nm]);addXp(1);toast('🔪 Diangkat: '+nmL(nm));opDraw();return}
+   window._o3Sel&&window._o3Sel(inf)}});
+  window._o3Sel=async inf=>{const s=$('#o3s');if(!s)return;if(!inf){s.innerHTML='';return}const b=base3(inf.name),T=await tree3();s.innerHTML=`<div class="o3p"><span class="chip">${KAT3[inf.c]||'Struktur'}</span><b>${escA(nmL(inf.name))}</b><span class="mut sm">${escA(nm3(inf.name))}</span>${deskHTML(b,inf.g)}</div>`};
+  $('#o3r').onclick=()=>OV.reframe();$$('#o3v [data-ov]').forEach(b=>b.onclick=()=>OV.reframe(b.dataset.ov.split(',').map(Number)));
+  $('#o3c').onclick=async e=>{const on=!OV.orgCtx;e.target.classList.toggle('on',on);OV.setCtx(on)};
+  $('#o3l').onclick=e=>{OV.showLM(!OV.lmOn);e.target.classList.toggle('on',OV.lmOn)};$('#o3f').hidden=true;
+  $$('#tool [data-tl]').forEach(b=>b.onclick=()=>{OP.tool=b.dataset.tl;$$('#tool button').forEach(x=>x.classList.toggle('on',x===b));$('#o3v').classList.toggle('scalpel',OP.tool==='pisau');toast(OP.tool==='pisau'?'Pisau aktif: ketuk struktur untuk mengangkat':'Pinset: ketuk untuk melihat nama')});
+  $('#opu').onclick=()=>{const l=OP.stack.pop();if(!l)return toast('Belum ada yang diangkat');const set=new Set(l);OV.setVis(n=>set.has(n),true);opDraw()};
+  $('#opr').onclick=()=>startOp(OP.id);
+  $('#oex').oninput=e=>{OV.setExplode(e.target.value/100);$('#oexv').textContent=e.target.value+'%'};
+ }
+ $('#oex').value=0;$('#oexw').hidden=false;OV.setExplode(0);
+ for(const sy of o[3]){pg.textContent='Memuat '+SYST[sy][0]+'…';try{await OV.load(sy,p=>{pg.textContent='Memuat '+SYST[sy][0]+' '+Math.round(p*100)+'%'})}catch(e){}}
+ if(!OP||OP.id!==id)return;pg.style.display='none';
+ OV.organ((n,g)=>all.test(base3(n)+'|'+g.join('/')),false,false,true);OV.resetExplodeCentre();
+ opDraw();
+}
+function opLayer(i){const re=OP.res[i];return OV.meshes.filter(m=>!/\.[oe]\d*[lr]?$/.test(m.userData.name)&&re.test(base3(m.userData.name)+'|'+(m.userData.g||[]).join('/'))&&!OP.res.slice(0,i).some(r=>r.test(base3(m.userData.name)+'|'+(m.userData.g||[]).join('/'))))}
+function opDraw(){
+ if(!OP||!OV)return;const L=OP.o[4];let doneN=0;
+ const rows=L.map((l,i)=>{const ms=opLayer(i),left=ms.filter(m=>m.visible).length,tot=ms.length,done=tot>0&&left===0;if(done)doneN++;
+  return `<li class="${done?'done':''}"><div><b>${l[0]}</b><small class="mut">${l[2]}</small><small class="j3">${tot?`${tot-left}/${tot} struktur diangkat`:'tidak tersedia di model'}</small></div><div class="row" style="gap:6px">${tot?`<button class="btn sm2" data-lay="${i}" data-v="${done?1:0}">${done?'Kembalikan':'Angkat lapisan'}</button><button class="btn g sm2" data-foc="${i}">Lihat</button>`:''}</div></li>`}).join('');
+ $('#ops').innerHTML=rows;$('#opc').textContent=doneN+'/'+L.length+' langkah';$('#opb').style.width=doneN/L.length*100+'%';
+ $$('[data-lay]').forEach(b=>b.onclick=()=>{const i=+b.dataset.lay,show=b.dataset.v==='1';const ms=opLayer(i).filter(m=>m.visible!==show);ms.forEach(m=>m.visible=show);if(!show){OP.stack.push(ms.map(m=>m.userData.name));addXp(3,'Lapisan diangkat: '+L[i][0])}OV.setVis(()=>false,false);opDraw()});
+ $$('[data-foc]').forEach(b=>b.onclick=()=>{const ms=opLayer(+b.dataset.foc);const set=new Set(ms.filter(m=>m.visible).map(m=>m.userData.name));if(!set.size)return toast('Lapisan ini sudah diangkat');OV.pickSet(n=>set.has(n),L[+b.dataset.foc][0])});
+ if(doneN===L.length){S.op=S.op||[];if(!S.op.includes(OP.id)){S.op.push(OP.id);addXp(50,'🩺 Simulasi selesai! +50 XP')}}
+}
+
+/* ---------- Keyboard layar ---------- */
+function kbdHTML(){const R=['qwertyuiop','asdfghjkl','zxcvbnm'];return `<div class="kbd" id="kbd">${R.map((r,i)=>`<div class="kr">${i===2?'<button data-k="." class="kk">.</button>':''}${[...r].map(c=>`<button data-k="${c}" class="kk">${c}</button>`).join('')}${i===2?'<button data-k="⌫" class="kk w" aria-label="Hapus">⌫</button>':''}</div>`).join('')}<div class="kr"><button data-k="hint" class="kk w2">Petunjuk</button><button data-k=" " class="kk sp">spasi</button><button data-k="ok" class="kk w2 acc">Cek ↵</button></div></div>`}
+function kbdWire(inp,onEnter,onHint){$$('#kbd [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='ok')return onEnter();if(k==='hint')return onHint();if(k==='⌫')inp.value=inp.value.slice(0,-1);else inp.value+=k;inp.dispatchEvent(new Event('input'))})}
+
 function route(){
  const h=location.hash.slice(1)||'beranda';let m;
- const tab=h.startsWith('atlas')||h==='galeri'?'atlas':h.startsWith('bab')?'materi':h==='organ'?'model':h;
+ const tab=h.startsWith('atlas')||h==='galeri'?'atlas':h.startsWith('bab')?'materi':h;$('#more')&&$('#more').classList.remove('on');
  $$('.nv').forEach(n=>n.classList.toggle('on',n.dataset.go===tab));
  $$('.lbx').forEach(x=>x.remove());AV=null;if(VW&&h!=='model'){VW.dispose();VW=null}if(OV){OV.dispose();OV=null}
  if((m=h.match(/^atlas-(.+)$/))&&P[m[1]])plate(m[1]);
  else if((m=h.match(/^bab-(\d+)$/))&&MATERI[m[1]-1])bab(m[1]-1);
  else if(h==='kuis'&&KB!=null){const b=KB;KB=null;kuisT(b)}
- else ({atlas:atlasList,materi:materiList,latin,kuis:kuisHome,cari,model,galeri,organ:organPage}[h]||beranda)();
+ else ({atlas:atlasList,materi:materiList,latin,kuis:kuisHome,cari,model,galeri,organ:organPage,ulasan,capai,atur,jalur,bedah}[h]||beranda)();
  window.claude?.hot?.snapshot?.(()=>({h:location.hash}));
 }
 document.addEventListener('click',e=>{
@@ -548,6 +768,9 @@ document.addEventListener('click',e=>{
  else if(t.dataset.q3){PRE3D=null;PSEL=t.dataset.q3;go('model')}
 });
 addEventListener('hashchange',route);
+applyTheme();
+$('#moreb').onclick=e=>{e.stopPropagation();$('#more').classList.toggle('on')};$('#more').onclick=e=>{if(e.target.id==='more')$('#more').classList.remove('on')};
+const _hud=hud;hud=function(){_hud();const n=revDue().length;const e=$('#nRev');e&&(e.textContent=n||'')};
 hud();
 const start=d=>{if(d&&d.h&&!location.hash)history.replaceState(null,'',d.h);route()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

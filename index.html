@@ -6,10 +6,10 @@
 <title>Atlas Anatomi Lengkap</title>
 <meta name="claude:search" content="Aplikasi atlas anatomi lengkap berbahasa Indonesia untuk mahasiswa kedokteran, keperawatan, dan kebidanan: model 3D seluruh tubuh yang bisa diputar dan diketuk, galeri ratusan gambar berlabel, atlas 30 ilustrasi anatomi asli dengan 334 struktur berpin yang bisa diperbesar dan diuji, 27 bab materi dari kepala sampai kaki bertabel dan mindmap, game mengetik istilah Latin, kuis pilihan ganda dan kuis gambar, pencarian, serta XP, level, dan streak. Tampilan gelap seperti aplikasi atlas anatomi atau flashcard medis.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#0e0f11);--pn:light-dark(#ffffff,#17181b);--pn2:light-dark(#ece7dc,#202226);--ln:light-dark(#ddd5c6,#2d2f34);--ink:light-dark(#1b1916,#f1ece2);--mut:light-dark(#6d6457,#9c968c);--bone:light-dark(#b98d2f,#f0d58a);--red:light-dark(#d23b31,#ef5246);--blue:light-dark(#2d62c9,#6f9cf2);--ok:light-dark(#1d8a58,#3fcf8c);--sh:light-dark(0 1px 3px #0001,0 1px 0 #0000)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--acc:light-dark(#b7861c,#f0b43c);--bg:light-dark(#f4f1ea,#121316);--pn:light-dark(#ffffff,#1b1c20);--pn2:light-dark(#ece7dc,#25272c);--ln:light-dark(#ddd5c6,#30323a);--ink:light-dark(#1b1916,#f2eee6);--mut:light-dark(#6d6457,#9b968d);--bone:light-dark(#b98d2f,#f0d58a);--red:light-dark(#d23b31,#ef5246);--blue:light-dark(#2d62c9,#6f9cf2);--ok:light-dark(#1d8a58,#3fcf8c);--sh:light-dark(0 1px 3px #0001,0 1px 0 #0000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}:root:not([data-theme]){color-scheme:light dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.12;margin:0 0 .45em;letter-spacing:-.01em}
@@ -48,18 +48,98 @@ main{padding:22px clamp(14px,3vw,36px) 110px;max-width:1240px;width:100%}
 .mut{color:var(--mut)}.sm{font-size:13.5px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--ln);z-index:30;gap:0}.side .brand,.side .me{display:none}.nv{flex:1;flex-direction:column;gap:2px;font-size:11px;padding:6px 2px;align-items:center}.top .brand{display:flex}}
+
+/* ===== tema & tata letak baru ===== */
+h1,h2{font-family:Fraunces,Georgia,serif;letter-spacing:-.015em}.serif{font-family:Fraunces,Georgia,serif}
+.btn{background:var(--acc);color:#1a1408}.btn.g{background:var(--pn2);color:var(--ink)}.btn.o{background:none;border:1px solid var(--ln);color:var(--ink)}
+.bar i{background:var(--acc)}
+.brand .lg{background:var(--acc)}.brand small{display:block;font:500 11px Inter;color:var(--mut);letter-spacing:.02em}
+.nvh{font-size:10.5px;font-weight:700;letter-spacing:.12em;color:var(--mut);padding:14px 12px 4px;opacity:.8}
+@media(min-width:861px){.side{overflow-y:auto;gap:1px;width:248px}.app{grid-template-columns:248px minmax(0,1fr)}}
+.nv{min-height:40px;padding:8px 12px;font-size:14.5px}.nv.on{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}.nv.on svg{stroke:var(--acc)}
+.nv em{margin-left:auto;font-style:normal;background:#3b82f6;color:#fff;border-radius:99px;font-size:11px;padding:0 7px;line-height:18px}.nv em:empty{display:none}
+.nv.more{display:none}
+.more{display:none}
+@media(max-width:860px){.side{width:auto;overflow:visible}.nvh,.nv:not(.m){display:none}.nv.more{display:flex}.nv span{font-size:10.5px}
+ .more.on{display:block;position:fixed;inset:0;z-index:40;background:#0008;backdrop-filter:blur(3px)}.more .mp{position:absolute;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .more .mp button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px;border:0;background:var(--pn2);border-radius:14px;font-size:12px;font-weight:600;min-height:72px}.more .mp svg{width:22px;height:22px}}
+.eyebrow{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.chip.acc{background:color-mix(in srgb,var(--acc) 20%,transparent);color:var(--acc)}
+.dash h1{font-size:clamp(30px,4.6vw,46px);margin:0 0 6px}
+.contc{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;background:linear-gradient(135deg,var(--pn),var(--pn2));border:1px solid var(--ln);border-radius:24px;padding:22px;margin:18px 0 14px;overflow:hidden}
+.contc h2{font-size:clamp(24px,3.4vw,34px);margin:10px 0 6px}.contc .row{margin-top:14px}
+.ccp{display:flex;align-items:center;justify-content:center;min-height:180px}.ccp img{max-width:100%;max-height:260px;border-radius:16px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{display:flex;align-items:center;gap:12px;background:var(--pn);border:1px solid var(--ln);border-radius:18px;padding:14px;text-align:left;color:inherit;font:inherit}
+.tile b{display:block;font-size:16px}.tile small{display:block;font-size:12.5px}
+.ti{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;flex:none;font-size:18px}
+.ring{width:56px;height:56px;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--ln) 0);display:grid;place-items:center;flex:none}.ring span{width:44px;height:44px;border-radius:50%;background:var(--pn);display:grid;place-items:center;font:700 12px Sora}
+.banner{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;background:linear-gradient(90deg,color-mix(in srgb,#ef4444 18%,var(--pn)),var(--pn));border:1px solid var(--ln);border-radius:18px;padding:14px;text-align:left;color:inherit}.banner div{flex:1}.banner b{display:block}
+.syc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sy{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:170px;border-radius:18px;border:1px solid var(--ln);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 30%,var(--pn2)),var(--pn));padding:12px;text-align:left;color:inherit;overflow:hidden}
+.sy img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}.sy b,.sy small{position:relative;text-shadow:0 1px 6px #000c}.sy b{font-size:15px}.sy small{font-size:12px;color:#ddd}
+.sy:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#000b)}.sy b,.sy small{z-index:1}
+.how4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.how4 button{display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:var(--pn);border:1px solid var(--ln);border-radius:18px;padding:16px;text-align:left;color:inherit}
+@media(max-width:900px){.tiles,.how4{grid-template-columns:repeat(2,minmax(0,1fr))}.contc{grid-template-columns:minmax(0,1fr)}.ccp{order:-1;min-height:0}.ccp img{max-height:190px}}
+.pgh{margin-bottom:14px}.pgh h1{margin:0 0 6px}
+.stats3{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:14px}.stats3 b{display:block;font:800 26px Sora}
+.btn.big{width:100%;min-height:56px;font-size:17px}.empty{text-align:center}.empty .row{justify-content:center}
+.boxes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;text-align:center}.boxes b{display:block;font:800 22px Sora}
+.sysb{display:grid;grid-template-columns:170px minmax(0,1fr) 80px;gap:10px;align-items:center;padding:6px 0}.sysb span:first-child{display:flex;gap:8px;align-items:center;font-weight:600}.sysb i{width:10px;height:10px;border-radius:50%;display:inline-block}.sysb .bar i{width:auto;height:100%;border-radius:9px}
+@media(max-width:600px){.sysb{grid-template-columns:120px minmax(0,1fr) 64px;font-size:13px}}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.bdg{display:flex;flex-direction:column;gap:3px;background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px;opacity:.45;filter:grayscale(1)}.bdg.on{opacity:1;filter:none;border-color:color-mix(in srgb,var(--acc) 60%,var(--ln))}.bdg span{font-size:28px}
+.setl{display:flex;flex-direction:column}.setr{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--ln);flex-wrap:wrap}.setr:last-child{border:0}.setr .seg{min-width:220px}
+.seg button.on{background:var(--acc);color:#1a1408}
+.jsec{margin-bottom:18px}.jh{display:flex;justify-content:space-between;align-items:center;margin:8px 0}.jh h2{margin:0}
+.jl{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;margin-bottom:8px;color:inherit;position:relative}
+.jl .jn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--pn2);font-weight:800;flex:none}.jl.done .jn{background:var(--ok);color:#06140c}.jl.next{border-color:var(--acc)}.jl.next .jn{background:var(--acc);color:#1a1408}
+.jt{flex:1;display:flex;flex-direction:column}.jt small{font-size:12.5px}.j3{color:#3ad1ff;font-size:12px!important;font-weight:600}
+.opgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:16px}
+.opc{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--pn);border:1px solid var(--ln);border-radius:18px;padding:14px;color:inherit}.opc.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--pn))}.opc.done b:after{content:" ✓";color:var(--ok)}
+.bgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}.bs{position:sticky;top:12px}
+@media(max-width:980px){.bgrid{grid-template-columns:minmax(0,1fr)}}
+.tools3{margin-top:8px}.tools3 .seg{flex:1;min-width:240px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;counter-reset:st}
+.steps li{display:flex;flex-direction:column;gap:8px;border:1px solid var(--ln);border-radius:14px;padding:10px 12px;counter-increment:st}.steps li>div:first-child{display:flex;flex-direction:column}.steps li b:before{content:counter(st)". ";color:var(--acc)}
+.steps li.done{border-color:color-mix(in srgb,var(--ok) 60%,var(--ln));background:color-mix(in srgb,var(--ok) 8%,transparent)}.steps li.done b:after{content:" ✓";color:var(--ok)}
+.btn.sm2{min-height:34px;padding:6px 12px;font-size:13px}
+.v3w.scalpel canvas{cursor:crosshair}
+.exp3{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 12px}.exp3>span:first-child{font-weight:700;font-size:13px}.exp3 input{flex:1;accent-color:var(--acc);height:28px}
+#oexw.exp3{background:var(--pn);border:1px solid var(--ln);border-radius:14px}
+.kbd{margin:16px auto 0;max-width:620px;display:flex;flex-direction:column;gap:6px;user-select:none}.kr{display:flex;gap:5px;justify-content:center}
+.kk{flex:1;max-width:52px;min-height:46px;border:0;border-radius:10px;background:var(--pn2);font:600 17px Inter;color:var(--ink)}.kk:active{background:var(--acc);color:#1a1408}.kk.w{max-width:70px}.kk.w2{max-width:110px;font-size:13px}.kk.sp{max-width:none;flex:4}.kk.acc{background:var(--acc);color:#1a1408}
+.ty .o3v{height:min(42vh,360px)!important;min-height:260px!important}.ty #o3i{display:none}
+.m3page .m3h h1{font-size:30px}
+.card2{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;border-radius:14px!important;padding:10px 12px!important;width:100%}.card2 small{font-size:12px;line-height:1.35}.ogcards{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+@media(min-width:1100px){
+ .m3page{display:grid;grid-template-columns:340px minmax(0,1fr);column-gap:18px;align-items:start}.m3page>*{grid-column:1}
+ .m3page>#v3{grid-column:2;grid-row:1/span 9;position:sticky;top:12px;height:calc(100vh - 110px)!important;max-height:none!important;min-height:520px!important}
+ .orgpage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);column-gap:20px;align-items:start}.orgpage>*{grid-column:1}.orgpage>.orgR{grid-column:2;grid-row:1/span 9;position:sticky;top:12px}
+ .orgpage .o3v{height:calc(100vh - 330px)!important;min-height:420px!important}.orgpage .ogcards{grid-template-columns:minmax(0,1fr)}
+ main{max-width:1500px}}
 </style>
 <div class="app">
 <nav class="side" aria-label="Menu utama">
- <div class="brand"><span class="lg"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="5" r="3"/><path d="M12 8v13M8 12h8M9 16h6"/></svg></span>Atlas Anatomi</div>
- <button class="nv" data-go="beranda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Beranda</button>
- <button class="nv" data-go="model"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg>3D</button>
- <button class="nv" data-go="atlas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M7.5 10.5h9M12 15l-3.5 6M12 15l3.5 6"/></svg>Atlas</button>
- <button class="nv" data-go="materi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/></svg>Materi</button>
- <button class="nv" data-go="latin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"/></svg>Latin</button>
- <button class="nv" data-go="kuis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/></svg>Kuis</button>
+ <div class="brand"><span class="lg"><svg viewBox="0 0 24 24" fill="none" stroke="#1a1408" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="5" r="3"/><path d="M12 8v13M8 12h8M9 16h6"/></svg></span><span>Atlas Anatomi<small>3D · Materi · Latihan</small></span></div>
+ <div class="nvh">BELAJAR</div>
+ <button class="nv m" data-go="beranda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Beranda</span></button>
+ <button class="nv " data-go="jalur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5"/></svg><span>Jalur belajar</span></button>
+ <button class="nv m" data-go="model"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg><span>Atlas 3D</span></button>
+ <button class="nv m" data-go="organ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg><span>Organ 3D</span></button>
+ <button class="nv " data-go="bedah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3l7 7-9.5 9.5a3 3 0 0 1-4.2 0l-2.8-2.8a3 3 0 0 1 0-4.2z"/><path d="M3 21l4-4"/></svg><span>Simulasi bedah</span></button>
+ <button class="nv " data-go="atlas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M7.5 10.5h9M12 15l-3.5 6M12 15l3.5 6"/></svg><span>Atlas 2D</span></button>
+ <button class="nv m" data-go="materi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/></svg><span>Materi teori</span></button>
+ <div class="nvh">LATIHAN</div>
+ <button class="nv " data-go="latin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"/></svg><span>Latihan Latin</span></button>
+ <button class="nv " data-go="kuis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/></svg><span>Bank soal</span></button>
+ <button class="nv " data-go="ulasan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Ulasan</span><em id="nRev"></em></button>
+ <div class="nvh">AKUN</div>
+ <button class="nv " data-go="capai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg><span>Pencapaian & progres</span></button>
+ <button class="nv " data-go="atur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Pengaturan</span></button>
+ <button class="nv m more" id="moreb" aria-label="Menu lainnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Lainnya</span></button>
  <div class="me"><b id="sLv">Level 1</b><div class="bar" style="margin:8px 0 6px"><i id="sBar" style="width:0"></i></div><span class="mut" id="sXp">0 XP</span></div>
 </nav>
+<div class="more" id="more"><div class="mp"><button data-go="beranda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Beranda</span></button><button data-go="jalur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5"/></svg><span>Jalur belajar</span></button><button data-go="model"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg><span>Atlas 3D</span></button><button data-go="organ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg><span>Organ 3D</span></button><button data-go="bedah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3l7 7-9.5 9.5a3 3 0 0 1-4.2 0l-2.8-2.8a3 3 0 0 1 0-4.2z"/><path d="M3 21l4-4"/></svg><span>Simulasi bedah</span></button><button data-go="atlas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M7.5 10.5h9M12 15l-3.5 6M12 15l3.5 6"/></svg><span>Atlas 2D</span></button><button data-go="materi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/></svg><span>Materi teori</span></button><button data-go="latin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"/></svg><span>Latihan Latin</span></button><button data-go="kuis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/></svg><span>Bank soal</span></button><button data-go="ulasan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Ulasan</span></button><button data-go="capai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg><span>Pencapaian & progres</span></button><button data-go="atur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Pengaturan</span></button></div></div>
 <main>
  <div class="top">
   <div class="brand"><span class="lg"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="5" r="3"/><path d="M12 8v13M8 12h8M9 16h6"/></svg></span>Anatomi</div>
@@ -181,7 +261,7 @@ th{background:var(--pn2);font-weight:700;font-size:13.5px}
 .pm3{margin:10px 0 8px;max-width:420px}.note3{background:#3ad1ff1a;border:1px solid #3ad1ff55;border-radius:14px;padding:10px 12px;font-size:13.5px;margin-bottom:8px}
 #sl.m3on .no3{opacity:.45}#sl.m3on .no3 b:after{content:" · 2D";font-weight:400;font-size:11px}
 .dk0{margin:8px 0 2px;font-size:14px;line-height:1.5}.tr3{margin-top:8px;display:flex;flex-direction:column;gap:5px}.trp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.trp>span{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.nvw{display:flex;flex-wrap:wrap;gap:5px}.nv{border:1px solid #3ad1ff66;background:#3ad1ff14;color:inherit;border-radius:10px;padding:5px 9px;font:600 12.5px Inter;min-height:32px;text-align:left}.nv.up{border-color:#ffd23a88;background:#ffd23a14}.nv.all{align-self:flex-start;background:#3ad1ff;color:#0b0c0e;border-color:#3ad1ff}
+.nvw{display:flex;flex-wrap:wrap;gap:5px}.tnv{border:1px solid #3ad1ff66;background:#3ad1ff14;color:inherit;border-radius:10px;padding:5px 9px;font:600 12.5px Inter;min-height:32px;text-align:left}.tnv.up{border-color:#ffd23a88;background:#ffd23a14}.tnv.all{align-self:flex-start;background:#3ad1ff;color:#0b0c0e;border-color:#3ad1ff}
 .o3chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px}.ogc{border:1px solid var(--ln);background:var(--pn);color:var(--ink);border-radius:99px;padding:7px 12px;font:600 13px Inter;min-height:36px}.ogc.on{background:#3ad1ff;border-color:#3ad1ff;color:#0b0c0e}
 .o3v{height:min(62vh,460px)!important;min-height:340px!important;margin-top:4px}
 .o3i{margin-top:8px;padding:12px 14px;border:1px solid var(--ln);border-radius:16px;background:var(--pn)}

@@ -170,6 +170,21 @@ export function createViewer(el, opts = {}) {
     anim(s.center.clone(), s.center.clone().add(v.multiplyScalar(d)));
   }
   function reframe(dir) { if (orgFn) frameSet(meshes.filter(m => m.visible && !m.userData.ghost), dir) }
+  // exploded view: push each visible mesh away from the centre of what is visible
+  let expF = 0, expC = null;
+  function setExplode(f) {
+    expF = f;
+    const vis = meshes.filter(m => m.visible && !m.userData.ghost);
+    meshes.forEach(m => { if (!m.userData.p0) m.userData.p0 = m.position.clone() });
+    if (f === 0) { meshes.forEach(m => m.position.copy(m.userData.p0)); expC = null; dirty = true; return }
+    if (!expC) { expC = new THREE.Vector3(); vis.forEach(m => expC.add(m.userData.p0)); expC.divideScalar(Math.max(1, vis.length)) }
+    meshes.forEach(m => { const d = m.userData.p0.clone().sub(expC); m.position.copy(m.userData.p0).addScaledVector(d, f * 1.6) });
+    scene.updateMatrixWorld(true); dirty = true;
+  }
+  function resetExplodeCentre() { expC = null; if (expF) setExplode(expF) }
+  // visibility by predicate (dissection layers / scalpel)
+  function setVis(fn, v) { let n = 0; meshes.forEach(m => { if (!OE.test(m.userData.name) && fn(m.userData.name, m.userData.g || [], m.userData.sys)) { m.visible = v; n++ } }); if (sel && !sel.visible) select(null); dirty = true; return n }
+  function meshByName(n) { return meshes.find(m => m.userData.name === n) }
   function setCtx(on) { if (orgFn) organ(orgFn, on, orgOne, orgNodef) }
   let xr = [];
   function clearMulti() { multi.forEach(m => { m.material = m.userData.pm || mat(m.userData.c) }); multi = []; xr.forEach(m => { if (!m.userData.ghost) m.material = mat(m.userData.c) }); xr = [] }
@@ -232,5 +247,5 @@ export function createViewer(el, opts = {}) {
     if (dirty) { renderer.render(scene, cam); placeTag(); dirty = false }
   })(performance.now());
   function dispose() { alive = false; ro.disconnect(); ctl.dispose(); renderer.dispose(); renderer.domElement.remove(); tag.remove() }
-  return { organ, pickSet, clearMulti, reframe, setCtx, get orgCtx() { return orgCtx }, get quality() { return Q }, load, hideSys, setShift, setCut, setLandmarks, showLM, lmByName, get lmOn() { return lmOn }, bounds, get cut() { return cut }, shown, select, focus, reset, hideSel, isolate, showAll, setGhost, byNameSel, visibleNames, highlight, view, dispose, get ghost() { return ghost }, get sel() { return sel && info(sel) }, meshes };
+  return { setExplode, resetExplodeCentre, setVis, meshByName, get selected() { return sel }, organ, pickSet, clearMulti, reframe, setCtx, get orgCtx() { return orgCtx }, get quality() { return Q }, load, hideSys, setShift, setCut, setLandmarks, showLM, lmByName, get lmOn() { return lmOn }, bounds, get cut() { return cut }, shown, select, focus, reset, hideSel, isolate, showAll, setGhost, byNameSel, visibleNames, highlight, view, dispose, get ghost() { return ghost }, get sel() { return sel && info(sel) }, meshes };
 }
