@@ -65,8 +65,10 @@ function beranda(){
   <button class="tile" id="ujk"><span class="ti" style="background:#a855f7">⚡</span><div><b>Ujian kilat</b><small class="mut">10 soal acak</small></div></button>
  </div>
  <button class="banner" data-go="bedah"><span class="ti" style="background:#ef4444">🔪</span><div><b>Simulasi pembedahan 3D</b><small class="mut">Diseksi toraks, abdomen, kepala, leher, tungkai lapis demi lapis</small></div><span class="chip acc">Coba</span></button>
- <div class="sec-h"><h2 class="serif">Video sistem organ</h2><button class="btn g" data-go="video">Semua video</button></div>
- <div class="vrow">${VIDEO.map(vcard).join('')}</div>
+ <div class="sec-h"><h2 class="serif">Video cara kerja tubuh</h2><button class="btn g" data-go="video" data-vk="fisiologi">Semua video</button></div>
+ <div class="vrow">${VIDEO.filter(v=>vj(v)==='fisiologi').map(vcard).join('')}</div>
+ <div class="sec-h"><h2 class="serif">Video anatomi &amp; pembuluh darah</h2></div>
+ <div class="vrow">${VIDEO.filter(v=>vj(v)!=='fisiologi').map(vcard).join('')}</div>
  <div class="sec-h"><h2 class="serif">Sistem tubuh</h2><button class="btn g" data-go="organ">Semua organ</button></div>
  <div class="syc">${SYSCARD.map(c=>`<button class="sy" data-og3="${c[1]}" style="--c:${c[3]}"><img src="img3d/${c[1]}.webp" alt="" loading="lazy" onerror="this.remove()"><b>${c[0]}</b><small>${c[4]}</small></button>`).join('')}</div>
  <div class="sec-h"><h2 class="serif">Cara belajar di sini</h2></div>
@@ -189,7 +191,7 @@ function bab(n){
  V.innerHTML=`<div class="read"><div class="row" style="justify-content:space-between"><button class="btn g" data-go="materi">← Semua bab</button><span class="chip">${b.g}</span></div>
  <p class="mut" style="margin:16px 0 4px;font-weight:700">BAB ${n+1}</p><h1>${b.t}</h1><p class="intro">${b.intro}</p>
  <nav class="toc" aria-label="Isi bab"><a href="#m-mm">Mindmap</a>${VL.length?'<a href="#m-vid">Video</a>':''}${OL.length?'<a href="#m-3d">Model 3D</a>':''}${b.sec.map((s,i)=>`<a href="#m-${i}">${s[0]}</a>`).join('')}<a href="#m-kl">Klinis</a><a href="#m-pp">Poin penting</a><a href="#m-gal">Galeri</a></nav>
- ${VL.length?`<h2 id="m-vid">Video pengantar</h2><p class="mut sm" style="margin-top:-4px">Tonton dulu gambaran besarnya, lalu lanjut ke materi.</p><div class="vgrid">${VL.map(vcard).join('')}</div>`:''}
+ ${VL.length?`<h2 id="m-vid">Video</h2><p class="mut sm" style="margin-top:-4px">Tonton anatominya, lanjut ke cara kerjanya, lalu baca materinya.</p><div class="vgrid">${VL.map(vcard).join('')}</div>`:''}
  <h2 id="m-mm">Mindmap</h2><div class="mm"><div class="root">${r}</div><div class="br">${br.map(([t,ls],j)=>`<div class="bx" style="--c:${C[j%C.length]}"><b>${t}</b><ul>${ls.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div></div>
  ${OL.length?`<h2 id="m-3d">Model 3D organ</h2><p class="mut sm" style="margin-top:-4px">Model HD tiap organ di bab ini. Ketuk nama organ, lalu putar, perbesar, dan ketuk bagiannya.</p><div class="o3chips">${orgChips(OL)}</div>${orgViewerHTML()}`:''}
  ${b.sec.map((s,i)=>`<h2 id="m-${i}">${s[0]}</h2>${s[1].map(block).join('')}`).join('')}
@@ -397,7 +399,7 @@ function cari(){
  q.oninput=()=>{const v=q.value.trim().toLowerCase();if(v.length<2){$('#rs').innerHTML='<p class="mut">Ketik minimal 2 huruf.</p>';return}
   const r=IDX.filter(x=>v.split(' ').every(w=>x.x.includes(w))).slice(0,40);
   Promise.all([idx3(),lat3()]).then(([I])=>{const r3=I.filter(x=>hit3(x,v)).slice(0,25);const el=$('#rs3x');if(el)el.innerHTML=r3.length?'<div class="grp">Struktur 3D</div>'+r3.map(x=>`<button data-q3="${escA(x[0])}"><span class="chip" style="flex:none">3D</span><span><b>${escA(nmL(x[0]))}</b><br><span class="mut sm">${LAT[base3(x[0])]?escA(base3(x[0]))+' · ':''}${KAT3[x[2]]||''}</span></span></button>`).join(''):''});
-  const rv=VIDEO.filter(x=>v.split(' ').every(w=>(x[1]+' '+x[2]+' '+x[6].join(' ')).toLowerCase().includes(w)));$('#rs').innerHTML=rv.slice(0,5).map(x=>`<button data-go="video-${x[0]}"><img src="video/${x[0]}.webp" alt=""><span><b>Video: ${x[1]}</b><br><span class="mut sm">${x[2]}</span></span></button>`).join('')+(r.length?r.map(x=>x.k==='s'?`<button data-s="${x.p}|${x.i}"><img src="${img(x.p)}" alt=""><span><b>${x.t}</b><br><span class="mut sm">${x.s}</span></span></button>`:`<button data-go="bab-${x.i+1}"><img src="${img((MATERI[x.i].fig||['rangka'])[0])}" alt=""><span><b>${x.t}</b><br><span class="mut sm">${x.s}</span></span></button>`).join(''):'<p class="mut">Tidak ada di atlas 2D & materi.</p>')+'<div class="res" id="rs3x"></div>'};
+  const rv=VIDEO.filter(x=>v.split(' ').every(w=>(x[1]+' '+x[2]+' '+x[6].join(' ')).toLowerCase().includes(w)));$('#rs').innerHTML=rv.slice(0,8).map(x=>`<button data-go="video-${x[0]}"><img src="${vimg(x[0])}" alt=""><span><b>Video: ${x[1]}</b><br><span class="mut sm">${x[2]}</span></span></button>`).join('')+(r.length?r.map(x=>x.k==='s'?`<button data-s="${x.p}|${x.i}"><img src="${img(x.p)}" alt=""><span><b>${x.t}</b><br><span class="mut sm">${x.s}</span></span></button>`:`<button data-go="bab-${x.i+1}"><img src="${img((MATERI[x.i].fig||['rangka'])[0])}" alt=""><span><b>${x.t}</b><br><span class="mut sm">${x.s}</span></span></button>`).join(''):'<p class="mut">Tidak ada di atlas 2D & materi.</p>')+'<div class="res" id="rs3x"></div>'};
 }
 
 /* ========== galeri OpenStax & lightbox ========== */
@@ -749,19 +751,22 @@ function kbdHTML(){const R=['qwertyuiop','asdfghjkl','zxcvbnm'];return `<div cla
 function kbdWire(inp,onEnter,onHint){$$('#kbd [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='ok')return onEnter();if(k==='hint')return onHint();if(k==='⌫')inp.value=inp.value.slice(0,-1);else inp.value+=k;inp.dispatchEvent(new Event('input'))})}
 
 /* ---------- Video sistem organ ---------- */
-const VCL=location.hostname.includes('claude'),vsrc=v=>VCL&&VBLOB[v[0]]?VBLOB[v[0]]:`video/${v[0]}.mp4?v=2`,vdur=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-function vcard(v){return `<button class="vcd" data-go="video-${v[0]}"><span class="vth"><img src="video/${v[0]}.webp?v=2" alt="" loading="lazy"><i class="vpl" aria-hidden="true"></i><em>${vdur(v[5])}</em></span><b>${v[1]}</b><small>${(S.vid||[]).includes(v[0])?'✓ Sudah ditonton':v[2]}</small></button>`}
+const VCL=location.hostname.includes('claude'),vsrc=v=>VCL&&VBLOB[v[0]]?VBLOB[v[0]]:`video/${v[0]}.mp4?v=${v[7]?1:2}`,vimg=id=>VCL&&VBLOB[id+'.webp']||`video/${id}.webp?v=2`,VJ=[['anatomi','Anatomi','Tiap struktur dipasang satu per satu dengan istilah medisnya.'],['pembuluh','Pembuluh darah','Telusuri arteri dan vena cabang demi cabang, sampai dinding dan kapilernya.'],['fisiologi','Fisiologi','Cara kerja tiap organ, dari sel sampai grafik yang bergerak.']],vj=v=>v[7]||'anatomi',vdur=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function vcard(v){return `<button class="vcd" data-go="video-${v[0]}"><span class="vth"><img src="${vimg(v[0])}" alt="" loading="lazy"><i class="vpl" aria-hidden="true"></i><em>${vdur(v[5])}</em></span><b>${v[1]}</b><small>${(S.vid||[]).includes(v[0])?'✓ Sudah ditonton':v[2]}</small></button>`}
 function video(){
- const n=(S.vid||[]).length,G=[...new Set(VIDEO.map(v=>v[3]))];
- V.innerHTML=`<div class="pgh"><div><h1>Video sistem organ</h1><p class="mut">Tiap struktur dipasang satu per satu dengan istilah medisnya, sekitar tiga menit per video. ${n} dari ${VIDEO.length} sudah ditonton.</p></div></div>${G.map(g=>`<h2>${g}</h2><div class="vgrid">${VIDEO.filter(v=>v[3]===g).map(vcard).join('')}</div>`).join('')}`;
+ const J=VJ.find(x=>x[0]===S.vj)||VJ[0],L=VIDEO.filter(v=>vj(v)===J[0]),sn=v=>(S.vid||[]).includes(v[0]),n=VIDEO.filter(sn).length,G=[...new Set(L.map(v=>v[3]))];
+ V.innerHTML=`<div class="pgh"><div><h1>Video</h1><p class="mut">${VIDEO.length} video dengan narasi, dua sampai empat menit. ${n} sudah ditonton.</p></div></div>
+ <div class="vtab" role="tablist" aria-label="Jenis video">${VJ.map(x=>`<button role="tab" aria-selected="${x===J}" class="${x===J?'on':''}" data-vj="${x[0]}">${x[1]}<em>${VIDEO.filter(v=>vj(v)===x[0]).length}</em></button>`).join('')}</div><p class="mut" style="margin:12px 0 0">${J[2]}</p>
+ ${G.map(g=>`${G.length>1?`<h2>${g}</h2>`:'<div style="height:16px"></div>'}<div class="vgrid">${L.filter(v=>v[3]===g).map(vcard).join('')}</div>`).join('')}`;
+ $$('[data-vj]').forEach(b=>b.onclick=()=>{S.vj=b.dataset.vj;save();video();$(`[data-vj="${S.vj}"]`).focus()});
 }
 function videoPg(id){
- const i=VIDEO.findIndex(v=>v[0]===id),v=VIDEO[i],nx=VIDEO[(i+1)%VIDEO.length],bs=v[4].map(b=>[MATERI.findIndex(m=>m.id===b),b]).filter(x=>x[0]>=0);
- V.innerHTML=`<button class="btn g" data-go="video">← Semua video</button><div class="vpg"><div class="vbox"><video id="vv" controls playsinline preload="metadata" poster="video/${id}.webp?v=2" src="${vsrc(v)}"></video><p class="mut sm" id="vmsg" role="status"></p></div>
+ const v=VIDEO.find(v=>v[0]===id),SL=VIDEO.filter(x=>vj(x)===vj(v)),nx=SL[(SL.indexOf(v)+1)%SL.length],pr=VIDEO.filter(x=>x!==v&&(vj(x)==='fisiologi')!==(vj(v)==='fisiologi')&&x[4][0]===v[4][0]).slice(0,3),bs=v[4].map(b=>[MATERI.findIndex(m=>m.id===b),b]).filter(x=>x[0]>=0);
+ V.innerHTML=`<button class="btn g" data-go="video">← Semua video</button><div class="vpg"><div class="vbox"><video id="vv" controls playsinline preload="metadata" poster="${vimg(id)}" src="${vsrc(v)}"></video><p class="mut sm" id="vmsg" role="status"></p></div>
  <div><h1>${v[1]}</h1><p class="intro">${v[2]}.</p><div class="row" role="group" aria-label="Kecepatan putar">${[.75,1,1.25,1.5].map(r=>`<button class="btn ${r===1?'':'g'} vsp" data-r="${r}" aria-pressed="${r===1}">${String(r).replace('.',',')}×</button>`).join('')}</div>
- <h2>Lanjut belajar</h2><div class="vln">${bs.map(([n])=>`<button class="btn g" data-go="bab-${n+1}">Bab ${n+1}: ${MATERI[n].t}</button>`).join('')}${bs[0]&&KUIS.some(q=>q[0]===bs[0][1])?`<button class="btn" data-kb="${bs[0][1]}">Kerjakan kuisnya</button>`:''}<button class="btn o" data-go="video-${nx[0]}">Video berikutnya: ${nx[1]} →</button></div>
+ <h2>Lanjut belajar</h2><div class="vln">${bs.map(([n])=>`<button class="btn g" data-go="bab-${n+1}">Bab ${n+1}: ${MATERI[n].t}</button>`).join('')}${bs[0]&&KUIS.some(q=>q[0]===bs[0][1])?`<button class="btn" data-kb="${bs[0][1]}">Kerjakan kuisnya</button>`:''}${pr.map(x=>`<button class="btn g" data-go="video-${x[0]}">${vj(x)==='fisiologi'?'Fisiologinya':'Anatominya'}: ${x[1]}</button>`).join('')}<button class="btn o" data-go="video-${nx[0]}">Video berikutnya: ${nx[1]} →</button></div>
  <details class="card vtx"><summary>Naskah video</summary>${v[6].map(x=>`<p>${escA(x)}</p>`).join('')}</details>
- <p class="mut sm">Suara narasi sintetis (Supertonic 3). Model 3D: Z-Anatomy (CC BY-SA 4.0), berbasis BodyParts3D © DBCLS.${id==='wanita'?' Uterus, tuba, ovarium, dan vagina di video ini adalah model ilustrasi.':id==='kemih'?' Nefron adalah model ilustrasi.':id==='jantung'?' Sistem konduksi adalah model ilustrasi.':id==='limfatik'?' Duktus limfatik dan kuman adalah model ilustrasi.':id==='paru'?' Alveoli dan kapiler adalah model ilustrasi.':id==='telinga'?' Liang telinga adalah model ilustrasi.':''}</p></div></div>`;
+ <p class="mut sm">Suara narasi sintetis (Supertonic 3). Model 3D: Z-Anatomy (CC BY-SA 4.0), berbasis BodyParts3D © DBCLS.${id==='wanita'?' Uterus, tuba, ovarium, dan vagina di video ini adalah model ilustrasi.':id==='kemih'?' Nefron adalah model ilustrasi.':id==='jantung'?' Sistem konduksi adalah model ilustrasi.':id==='limfatik'?' Duktus limfatik dan kuman adalah model ilustrasi.':id==='paru'?' Alveoli dan kapiler adalah model ilustrasi.':id==='telinga'?' Liang telinga adalah model ilustrasi.':v[8]?' '+v[8]:''}</p></div></div>`;
  const e=$('#vv'),msg=$('#vmsg');let tr=0;
  e.onerror=async()=>{if(tr++)return msg.textContent='Video gagal dimuat. Periksa koneksi, lalu buka lagi halaman ini.';msg.textContent='Memuat video…';
   try{const r=await fetch(vsrc(v));if(!r.ok)throw 0;const u=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'video/mp4'}));if(!e.isConnected)return URL.revokeObjectURL(u);e.src=u;msg.textContent=''}catch(_){msg.textContent='Video gagal dimuat. Periksa koneksi, lalu buka lagi halaman ini.'}};
@@ -783,7 +788,7 @@ function route(){
 }
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-go],[data-pi],[data-si],[data-s],[data-kb],[data-m3],[data-lb],[data-q3]');if(!t)return;
- if(t.dataset.go){e.preventDefault();go(t.dataset.go)}
+ if(t.dataset.go){e.preventDefault();if(t.dataset.vk)S.vj=t.dataset.vk;go(t.dataset.go)}
  else if(t.dataset.pi!=null)sel(+t.dataset.pi,false);
  else if(t.dataset.si!=null)sel(+t.dataset.si,true);
  else if(t.dataset.s){const[p,i]=t.dataset.s.split('|');PEND=+i;go('atlas-'+p)}
